@@ -107,18 +107,18 @@ export async function promptSecretRefForOnboarding(params: {
 
   while (true) {
     const sourceRaw: SecretRefChoice = await params.prompter.select<SecretRefChoice>({
-      message: params.copy?.sourceMessage ?? "Where is this API key stored?",
+      message: params.copy?.sourceMessage ?? "Где хранится этот API-ключ?",
       initialValue: sourceChoice,
       options: [
         {
           value: "env",
-          label: "Environment variable",
-          hint: "Reference a variable from your runtime environment",
+          label: "Переменная окружения",
+          hint: "Ссылка на переменную из среды выполнения",
         },
         {
           value: "provider",
-          label: "Configured secret provider",
-          hint: "Use a configured file or exec secret provider",
+          label: "Настроенный провайдер секретов",
+          hint: "Использовать файловый или exec-провайдер секретов",
         },
       ],
     });
@@ -127,7 +127,7 @@ export async function promptSecretRefForOnboarding(params: {
 
     if (source === "env") {
       const envVarRaw = await params.prompter.text({
-        message: params.copy?.envVarMessage ?? "Environment variable name",
+        message: params.copy?.envVarMessage ?? "Имя переменной окружения",
         initialValue: defaultEnvVar || undefined,
         placeholder: params.copy?.envVarPlaceholder ?? "OPENAI_API_KEY",
         validate: (value) => {
@@ -135,13 +135,13 @@ export async function promptSecretRefForOnboarding(params: {
           if (!isValidEnvSecretRefId(candidate)) {
             return (
               params.copy?.envVarFormatError ??
-              'Use an env var name like "OPENAI_API_KEY" (uppercase letters, numbers, underscores).'
+              'Используйте имя переменной вида "OPENAI_API_KEY" (заглавные буквы, цифры, подчёркивания).'
             );
           }
           if (!process.env[candidate]?.trim()) {
             return (
               params.copy?.envVarMissingError?.(candidate) ??
-              `Environment variable "${candidate}" is missing or empty in this session.`
+              `Переменная окружения "${candidate}" отсутствует или пуста в текущей сессии.`
             );
           }
           return undefined;
@@ -152,7 +152,7 @@ export async function promptSecretRefForOnboarding(params: {
         envCandidate && isValidEnvSecretRefId(envCandidate) ? envCandidate : defaultEnvVar;
       if (!envVar) {
         throw new Error(
-          `No valid environment variable name provided for provider "${params.provider}".`,
+          `Не указано допустимое имя переменной окружения для провайдера "${params.provider}".`,
         );
       }
       const ref: SecretRef = {
@@ -168,8 +168,8 @@ export async function promptSecretRefForOnboarding(params: {
       });
       await params.prompter.note(
         params.copy?.envValidatedMessage?.(envVar) ??
-          `Validated environment variable ${envVar}. OpenClaw will store a reference, not the key value.`,
-        "Reference validated",
+          `Переменная ${envVar} проверена. Будет сохранена ссылка, а не значение ключа.`,
+        "Ссылка проверена",
       );
       return { ref, resolvedValue };
     }
@@ -180,8 +180,8 @@ export async function promptSecretRefForOnboarding(params: {
     if (externalProviders.length === 0) {
       await params.prompter.note(
         params.copy?.noProvidersMessage ??
-          "No file/exec secret providers are configured yet. Add one under secrets.providers, or select Environment variable.",
-        "No providers configured",
+          "Файловые/exec провайдеры секретов не настроены. Добавьте в secrets.providers или выберите переменную окружения.",
+        "Провайдеры не настроены",
       );
       continue;
     }
@@ -189,28 +189,28 @@ export async function promptSecretRefForOnboarding(params: {
       preferFirstProviderForSource: true,
     });
     const selectedProvider = await params.prompter.select<string>({
-      message: "Select secret provider",
+      message: "Выберите провайдер секретов",
       initialValue:
         externalProviders.find(([providerName]) => providerName === defaultProvider)?.[0] ??
         externalProviders[0]?.[0],
       options: externalProviders.map(([providerName, provider]) => ({
         value: providerName,
         label: providerName,
-        hint: provider?.source === "exec" ? "Exec provider" : "File provider",
+        hint: provider?.source === "exec" ? "Exec-провайдер" : "Файловый провайдер",
       })),
     });
     const providerEntry = params.config.secrets?.providers?.[selectedProvider];
     if (!providerEntry || (providerEntry.source !== "file" && providerEntry.source !== "exec")) {
       await params.prompter.note(
-        `Provider "${selectedProvider}" is not a file/exec provider.`,
-        "Invalid provider",
+        `Провайдер "${selectedProvider}" не является файловым/exec провайдером.`,
+        "Некорректный провайдер",
       );
       continue;
     }
     const idPrompt =
       providerEntry.source === "file"
-        ? "Secret id (JSON pointer for json mode, or 'value' for singleValue mode)"
-        : "Secret id for the exec provider";
+        ? "ID секрета (JSON pointer для json-режима или 'value' для singleValue)"
+        : "ID секрета для exec-провайдера";
     const idDefault =
       providerEntry.source === "file"
         ? providerEntry.mode === "singleValue"
@@ -224,21 +224,21 @@ export async function promptSecretRefForOnboarding(params: {
       validate: (value) => {
         const candidate = value.trim();
         if (!candidate) {
-          return "Secret id cannot be empty.";
+          return "ID секрета не может быть пустым.";
         }
         if (
           providerEntry.source === "file" &&
           providerEntry.mode !== "singleValue" &&
           !isValidFileSecretRefId(candidate)
         ) {
-          return 'Use an absolute JSON pointer like "/providers/openai/apiKey".';
+          return 'Используйте абсолютный JSON pointer, например "/providers/openai/apiKey".';
         }
         if (
           providerEntry.source === "file" &&
           providerEntry.mode === "singleValue" &&
           candidate !== "value"
         ) {
-          return 'singleValue mode expects id "value".';
+          return 'Режим singleValue ожидает id "value".';
         }
         if (providerEntry.source === "exec" && !isValidExecSecretRefId(candidate)) {
           return formatExecSecretRefIdValidationMessage();
@@ -259,18 +259,18 @@ export async function promptSecretRefForOnboarding(params: {
       });
       await params.prompter.note(
         params.copy?.providerValidatedMessage?.(selectedProvider, id, providerEntry.source) ??
-          `Validated ${providerEntry.source} reference ${selectedProvider}:${id}. OpenClaw will store a reference, not the key value.`,
-        "Reference validated",
+          `Ссылка ${providerEntry.source} ${selectedProvider}:${id} проверена. Будет сохранена ссылка, а не значение ключа.`,
+        "Ссылка проверена",
       );
       return { ref, resolvedValue };
     } catch (error) {
       await params.prompter.note(
         [
-          `Could not validate provider reference ${selectedProvider}:${id}.`,
+          `Не удалось проверить ссылку провайдера ${selectedProvider}:${id}.`,
           formatErrorMessage(error),
-          "Check your provider configuration and try again.",
+          "Проверьте конфигурацию провайдера и попробуйте снова.",
         ].join("\n"),
-        "Reference check failed",
+        "Ошибка проверки ссылки",
       );
     }
   }
@@ -394,20 +394,20 @@ export async function resolveSecretInputModeForEnvSelection(params: {
     return "plaintext";
   }
   const selected = await params.prompter.select<SecretInputMode>({
-    message: params.copy?.modeMessage ?? "How do you want to provide this API key?",
+    message: params.copy?.modeMessage ?? "Как предоставить API-ключ?",
     initialValue: "plaintext",
     options: [
       {
         value: "plaintext",
-        label: params.copy?.plaintextLabel ?? "Paste API key now",
-        hint: params.copy?.plaintextHint ?? "Stores the key directly in OpenClaw config",
+        label: params.copy?.plaintextLabel ?? "Вставить API-ключ сейчас",
+        hint: params.copy?.plaintextHint ?? "Сохраняет ключ прямо в конфигурации",
       },
       {
         value: "ref",
-        label: params.copy?.refLabel ?? "Use external secret provider",
+        label: params.copy?.refLabel ?? "Внешний провайдер секретов",
         hint:
           params.copy?.refHint ??
-          "Stores a reference to env or configured external secret providers",
+          "Сохраняет ссылку на переменную окружения или внешний провайдер секретов",
       },
     ],
   });

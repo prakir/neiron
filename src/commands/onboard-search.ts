@@ -227,13 +227,13 @@ export async function setupSearch(
 
   type PickerValue = SearchProvider | "__skip__";
   const choice = await prompter.select<PickerValue>({
-    message: "Search provider",
+    message: "Провайдер поиска",
     options: [
       ...options,
       {
         value: "__skip__" as const,
-        label: "Skip for now",
-        hint: "Configure later with openclaw configure --section web",
+        label: "Пропустить",
+        hint: "Настроить позже: neiron configure --section web",
       },
     ],
     initialValue: defaultProvider as PickerValue,
@@ -263,23 +263,23 @@ export async function setupSearch(
     const ref = buildSearchEnvRef(choice);
     await prompter.note(
       [
-        "Secret references enabled — OpenClaw will store a reference instead of the API key.",
-        `Env var: ${ref.id}${envAvailable ? " (detected)" : ""}.`,
-        ...(envAvailable ? [] : [`Set ${ref.id} in the Gateway environment.`]),
-        "Docs: https://docs.openclaw.ai/tools/web",
+        "Секретные ссылки включены — будет сохранена ссылка вместо API-ключа.",
+        `Переменная: ${ref.id}${envAvailable ? " (обнаружена)" : ""}.`,
+        ...(envAvailable ? [] : [`Установите ${ref.id} в окружении Gateway.`]),
+        "Документация: https://neiron.net/docs/tools/web",
       ].join("\n"),
-      "Web search",
+      "Веб-поиск",
     );
     return applySearchKey(config, choice, ref);
   }
 
   const keyInput = await prompter.text({
     message: keyConfigured
-      ? `${entry.label} API key (leave blank to keep current)`
+      ? `${entry.label} API-ключ (пусто — оставить текущий)`
       : envAvailable
-        ? `${entry.label} API key (leave blank to use env var)`
-        : `${entry.label} API key`,
-    placeholder: keyConfigured ? "Leave blank to keep current" : entry.placeholder,
+        ? `${entry.label} API-ключ (пусто — использовать переменную окружения)`
+        : `${entry.label} API-ключ`,
+    placeholder: keyConfigured ? "Оставьте пустым для текущего" : entry.placeholder,
   });
 
   const key = keyInput?.trim() ?? "";
@@ -298,11 +298,11 @@ export async function setupSearch(
 
   await prompter.note(
     [
-      "No API key stored — web_search won't work until a key is available.",
-      `Get your key at: ${entry.signupUrl}`,
-      "Docs: https://docs.openclaw.ai/tools/web",
+      "API-ключ не сохранён — веб-поиск не будет работать без ключа.",
+      `Получите ключ: ${entry.signupUrl}`,
+      "Документация: https://neiron.net/docs/tools/web",
     ].join("\n"),
-    "Web search",
+    "Веб-поиск",
   );
 
   return {

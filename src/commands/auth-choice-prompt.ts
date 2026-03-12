@@ -24,7 +24,7 @@ export async function promptAuthChoiceGrouped(params: {
     ];
 
     const providerSelection = (await params.prompter.select({
-      message: "Model/auth provider",
+      message: "Провайдер моделей",
       options: providerOptions,
     })) as string;
 
@@ -36,8 +36,8 @@ export async function promptAuthChoiceGrouped(params: {
 
     if (!group || group.options.length === 0) {
       await params.prompter.note(
-        "No auth methods available for that provider.",
-        "Model/auth choice",
+        "Нет доступных методов авторизации для этого провайдера.",
+        "Выбор провайдера",
       );
       continue;
     }
@@ -47,8 +47,8 @@ export async function promptAuthChoiceGrouped(params: {
     }
 
     const methodSelection = await params.prompter.select({
-      message: `${group.label} auth method`,
-      options: [...group.options, { value: BACK_VALUE, label: "Back" }],
+      message: `${group.label} — метод авторизации`,
+      options: [...group.options, { value: BACK_VALUE, label: "Назад" }],
     });
 
     if (methodSelection === BACK_VALUE) {

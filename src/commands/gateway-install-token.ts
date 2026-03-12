@@ -26,8 +26,8 @@ export type GatewayInstallTokenResolution = {
 
 function formatAmbiguousGatewayAuthModeReason(): string {
   return [
-    "gateway.auth.token and gateway.auth.password are both configured while gateway.auth.mode is unset.",
-    `Set ${formatCliCommand("openclaw config set gateway.auth.mode token")} or ${formatCliCommand("openclaw config set gateway.auth.mode password")}.`,
+    "gateway.auth.token и gateway.auth.password оба настроены, а gateway.auth.mode не задан.",
+    `Установите ${formatCliCommand("neiron config set gateway.auth.mode token")} или ${formatCliCommand("neiron config set gateway.auth.mode password")}.`,
   ].join(" ");
 }
 
@@ -78,10 +78,10 @@ export async function resolveGatewayInstallToken(
         throw new Error("gateway.auth.token resolved to an empty or non-string value.");
       }
       warnings.push(
-        "gateway.auth.token is SecretRef-managed; install will not persist a resolved token in service environment. Ensure the SecretRef is resolvable in the daemon runtime context.",
+        "gateway.auth.token управляется через SecretRef; установка не сохранит токен в окружении сервиса. Убедитесь, что SecretRef доступен в контексте демона.",
       );
     } catch (err) {
-      unavailableReason = `gateway.auth.token SecretRef is configured but unresolved (${String(err)}).`;
+      unavailableReason = `gateway.auth.token SecretRef настроен, но не разрешён (${String(err)}).`;
     }
   }
 
@@ -91,8 +91,8 @@ export async function resolveGatewayInstallToken(
     token = randomToken();
     warnings.push(
       persistGeneratedToken
-        ? "No gateway token found. Auto-generated one and saving to config."
-        : "No gateway token found. Auto-generated one for this run without saving to config.",
+        ? "Токен Gateway не найден. Сгенерирован автоматически и сохранён в конфиг."
+        : "Токен Gateway не найден. Сгенерирован автоматически для этого запуска без сохранения.",
     );
 
     if (persistGeneratedToken) {
@@ -100,7 +100,9 @@ export async function resolveGatewayInstallToken(
       try {
         const snapshot = await readConfigFileSnapshot();
         if (snapshot.exists && !snapshot.valid) {
-          warnings.push("Warning: config file exists but is invalid; skipping token persistence.");
+          warnings.push(
+            "Предупреждение: файл конфигурации существует, но невалиден; пропускаем сохранение токена.",
+          );
         } else {
           const baseConfig = snapshot.exists ? snapshot.config : {};
           const existingTokenRef = resolveSecretInputRef({
@@ -128,12 +130,12 @@ export async function resolveGatewayInstallToken(
           } else {
             token = undefined;
             warnings.push(
-              "Warning: gateway.auth.token is SecretRef-managed; skipping plaintext token persistence.",
+              "Предупреждение: gateway.auth.token управляется через SecretRef; пропускаем сохранение текстового токена.",
             );
           }
         }
       } catch (err) {
-        warnings.push(`Warning: could not persist token to config: ${String(err)}`);
+        warnings.push(`Предупреждение: не удалось сохранить токен в конфиг: ${String(err)}`);
       }
     }
   }

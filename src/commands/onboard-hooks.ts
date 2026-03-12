@@ -12,12 +12,12 @@ export async function setupInternalHooks(
 ): Promise<OpenClawConfig> {
   await prompter.note(
     [
-      "Hooks let you automate actions when agent commands are issued.",
-      "Example: Save session context to memory when you issue /new or /reset.",
+      "Хуки позволяют автоматизировать действия при выполнении команд агента.",
+      "Пример: сохранение контекста сессии в память при /new или /reset.",
       "",
-      "Learn more: https://docs.openclaw.ai/automation/hooks",
+      "Подробнее: https://neiron.net/docs/automation/hooks",
     ].join("\n"),
-    "Hooks",
+    "Хуки",
   );
 
   // Discover available hooks using the hook discovery system
@@ -29,16 +29,16 @@ export async function setupInternalHooks(
 
   if (eligibleHooks.length === 0) {
     await prompter.note(
-      "No eligible hooks found. You can configure hooks later in your config.",
-      "No Hooks Available",
+      "Подходящие хуки не найдены. Настроить хуки можно позже в конфигурации.",
+      "Хуки недоступны",
     );
     return cfg;
   }
 
   const toEnable = await prompter.multiselect({
-    message: "Enable hooks?",
+    message: "Включить хуки?",
     options: [
-      { value: "__skip__", label: "Skip for now" },
+      { value: "__skip__", label: "Пропустить" },
       ...eligibleHooks.map((hook) => ({
         value: hook.name,
         label: `${hook.emoji ?? "🔗"} ${hook.name}`,
@@ -71,14 +71,14 @@ export async function setupInternalHooks(
 
   await prompter.note(
     [
-      `Enabled ${selected.length} hook${selected.length > 1 ? "s" : ""}: ${selected.join(", ")}`,
+      `Включено хуков: ${selected.length}: ${selected.join(", ")}`,
       "",
-      "You can manage hooks later with:",
-      `  ${formatCliCommand("openclaw hooks list")}`,
-      `  ${formatCliCommand("openclaw hooks enable <name>")}`,
-      `  ${formatCliCommand("openclaw hooks disable <name>")}`,
+      "Управление хуками:",
+      `  ${formatCliCommand("neiron hooks list")}`,
+      `  ${formatCliCommand("neiron hooks enable <name>")}`,
+      `  ${formatCliCommand("neiron hooks disable <name>")}`,
     ].join("\n"),
-    "Hooks Configured",
+    "Хуки настроены",
   );
 
   return next;

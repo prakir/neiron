@@ -56,19 +56,19 @@ async function promptConfiguredAction(params: {
   const { prompter, label, supportsDisable, supportsDelete } = params;
   const updateOption: WizardSelectOption<ConfiguredChannelAction> = {
     value: "update",
-    label: "Modify settings",
+    label: "Изменить настройки",
   };
   const disableOption: WizardSelectOption<ConfiguredChannelAction> = {
     value: "disable",
-    label: "Disable (keeps config)",
+    label: "Отключить (сохранить конфиг)",
   };
   const deleteOption: WizardSelectOption<ConfiguredChannelAction> = {
     value: "delete",
-    label: "Delete config",
+    label: "Удалить конфиг",
   };
   const skipOption: WizardSelectOption<ConfiguredChannelAction> = {
     value: "skip",
-    label: "Skip (leave as-is)",
+    label: "Пропустить (оставить как есть)",
   };
   const options: Array<WizardSelectOption<ConfiguredChannelAction>> = [
     updateOption,
@@ -77,7 +77,7 @@ async function promptConfiguredAction(params: {
     skipOption,
   ];
   return await prompter.select({
-    message: `${label} already configured. What do you want to do?`,
+    message: `${label} уже настроен. Что хотите сделать?`,
     options,
     initialValue: "update",
   });
@@ -135,20 +135,20 @@ async function collectChannelStatus(params: {
     .filter((meta) => !statusByChannel.has(meta.id))
     .map((meta) => {
       const configured = isChannelConfigured(params.cfg, meta.id);
-      const statusLabel = configured ? "configured (plugin disabled)" : "not configured";
+      const statusLabel = configured ? "настроен (плагин отключён)" : "не настроен";
       return {
         channel: meta.id,
         configured,
         statusLines: [`${meta.label}: ${statusLabel}`],
-        selectionHint: configured ? "configured · plugin disabled" : "not configured",
+        selectionHint: configured ? "настроен · плагин отключён" : "не настроен",
         quickstartScore: 0,
       };
     });
   const catalogStatuses = catalogEntries.map((entry) => ({
     channel: entry.id,
     configured: false,
-    statusLines: [`${entry.meta.label}: install plugin to enable`],
-    selectionHint: "plugin · install",
+    statusLines: [`${entry.meta.label}: установите плагин для включения`],
+    selectionHint: "плагин · установка",
     quickstartScore: 0,
   }));
   const combinedStatuses = [...statusEntries, ...fallbackStatuses, ...catalogStatuses];
@@ -174,7 +174,7 @@ export async function noteChannelStatus(params: {
     accountOverrides: params.accountOverrides ?? {},
   });
   if (statusLines.length > 0) {
-    await params.prompter.note(statusLines.join("\n"), "Channel status");
+    await params.prompter.note(statusLines.join("\n"), "Статус каналов");
   }
 }
 
@@ -193,17 +193,17 @@ async function noteChannelPrimer(
   );
   await prompter.note(
     [
-      "DM security: default is pairing; unknown DMs get a pairing code.",
-      `Approve with: ${formatCliCommand("openclaw pairing approve <channel> <code>")}`,
-      'Public DMs require dmPolicy="open" + allowFrom=["*"].',
-      "Multi-user DMs: run: " +
-        formatCliCommand('openclaw config set session.dmScope "per-channel-peer"') +
-        ' (or "per-account-channel-peer" for multi-account channels) to isolate sessions.',
-      `Docs: ${formatDocsLink("/channels/pairing", "channels/pairing")}`,
+      "Безопасность ЛС: по умолчанию — сопряжение; неизвестные ЛС получают код.",
+      `Подтвердить: ${formatCliCommand("neiron pairing approve <channel> <code>")}`,
+      'Публичные ЛС: dmPolicy="open" + allowFrom=["*"].',
+      "Многопользовательские ЛС: " +
+        formatCliCommand('neiron config set session.dmScope "per-channel-peer"') +
+        ' (или "per-account-channel-peer" для каналов с несколькими аккаунтами).',
+      `Документация: ${formatDocsLink("/channels/pairing", "channels/pairing")}`,
       "",
       ...channelLines,
     ].join("\n"),
-    "How channels work",
+    "Как работают каналы",
   );
 }
 
@@ -237,7 +237,7 @@ async function maybeConfigureDmPolicies(params: {
   }
 
   const wants = await prompter.confirm({
-    message: "Configure DM access policies now? (default: pairing)",
+    message: "Настроить политики доступа к ЛС? (по умолчанию: сопряжение)",
     initialValue: false,
   });
   if (!wants) {
@@ -248,24 +248,24 @@ async function maybeConfigureDmPolicies(params: {
   const selectPolicy = async (policy: ChannelOnboardingDmPolicy) => {
     await prompter.note(
       [
-        "Default: pairing (unknown DMs get a pairing code).",
-        `Approve: ${formatCliCommand(`openclaw pairing approve ${policy.channel} <code>`)}`,
-        `Allowlist DMs: ${policy.policyKey}="allowlist" + ${policy.allowFromKey} entries.`,
-        `Public DMs: ${policy.policyKey}="open" + ${policy.allowFromKey} includes "*".`,
-        "Multi-user DMs: run: " +
-          formatCliCommand('openclaw config set session.dmScope "per-channel-peer"') +
-          ' (or "per-account-channel-peer" for multi-account channels) to isolate sessions.',
-        `Docs: ${formatDocsLink("/channels/pairing", "channels/pairing")}`,
+        "По умолчанию: сопряжение (неизвестные ЛС получают код).",
+        `Подтвердить: ${formatCliCommand(`neiron pairing approve ${policy.channel} <code>`)}`,
+        `Список разрешённых: ${policy.policyKey}="allowlist" + записи в ${policy.allowFromKey}.`,
+        `Публичные ЛС: ${policy.policyKey}="open" + ${policy.allowFromKey} включает "*".`,
+        "Многопользовательские ЛС: " +
+          formatCliCommand('neiron config set session.dmScope "per-channel-peer"') +
+          ' (или "per-account-channel-peer" для каналов с несколькими аккаунтами).',
+        `Документация: ${formatDocsLink("/channels/pairing", "channels/pairing")}`,
       ].join("\n"),
-      `${policy.label} DM access`,
+      `${policy.label} — доступ к ЛС`,
     );
     return (await prompter.select({
-      message: `${policy.label} DM policy`,
+      message: `${policy.label} — политика ЛС`,
       options: [
-        { value: "pairing", label: "Pairing (recommended)" },
-        { value: "allowlist", label: "Allowlist (specific users only)" },
-        { value: "open", label: "Open (public inbound DMs)" },
-        { value: "disabled", label: "Disabled (ignore DMs)" },
+        { value: "pairing", label: "Сопряжение (рекомендуется)" },
+        { value: "allowlist", label: "Список разрешённых (только указанные)" },
+        { value: "open", label: "Открытый (публичные ЛС)" },
+        { value: "disabled", label: "Отключено (игнорировать ЛС)" },
       ],
     })) as DmPolicy;
   };
@@ -308,13 +308,13 @@ export async function setupChannels(
   const { installedPlugins, catalogEntries, statusByChannel, statusLines } =
     await collectChannelStatus({ cfg: next, options, accountOverrides });
   if (!options?.skipStatusNote && statusLines.length > 0) {
-    await prompter.note(statusLines.join("\n"), "Channel status");
+    await prompter.note(statusLines.join("\n"), "Статус каналов");
   }
 
   const shouldConfigure = options?.skipConfirm
     ? true
     : await prompter.confirm({
-        message: "Configure chat channels now?",
+        message: "Настроить каналы чата сейчас?",
         initialValue: true,
       });
   if (!shouldConfigure) {
@@ -369,10 +369,10 @@ export async function setupChannels(
     const plugin = getChannelPlugin(channel);
     if (!plugin) {
       if (next.plugins?.entries?.[channel]?.enabled === false) {
-        return "plugin disabled";
+        return "плагин отключён";
       }
       if (next.plugins?.enabled === false) {
-        return "plugins disabled";
+        return "плагины отключены";
       }
       return undefined;
     }
@@ -457,8 +457,8 @@ export async function setupChannels(
     next = result.config;
     if (!result.enabled) {
       await prompter.note(
-        `Cannot enable ${channel}: ${result.reason ?? "plugin disabled"}.`,
-        "Channel setup",
+        `Не удалось включить ${channel}: ${result.reason ?? "плагин отключён"}.`,
+        "Настройка канала",
       );
       return false;
     }
@@ -475,15 +475,15 @@ export async function setupChannels(
       const adapter = getChannelOnboardingAdapter(channel);
       if (adapter) {
         await prompter.note(
-          `${channel} plugin not available (continuing with onboarding). If the channel still doesn't work after setup, run \`${formatCliCommand(
-            "openclaw plugins list",
-          )}\` and \`${formatCliCommand("openclaw plugins enable " + channel)}\`, then restart the gateway.`,
-          "Channel setup",
+          `Плагин ${channel} недоступен (продолжаем настройку). Если канал не работает после настройки, выполните \`${formatCliCommand(
+            "neiron plugins list",
+          )}\` и \`${formatCliCommand("neiron plugins enable " + channel)}\`, затем перезапустите gateway.`,
+          "Настройка канала",
         );
         await refreshStatus(channel);
         return true;
       }
-      await prompter.note(`${channel} plugin not available.`, "Channel setup");
+      await prompter.note(`Плагин ${channel} недоступен.`, "Настройка канала");
       return false;
     }
     await refreshStatus(channel);
@@ -513,7 +513,10 @@ export async function setupChannels(
   const configureChannel = async (channel: ChannelChoice) => {
     const adapter = getChannelOnboardingAdapter(channel);
     if (!adapter) {
-      await prompter.note(`${channel} does not support onboarding yet.`, "Channel setup");
+      await prompter.note(
+        `${channel} пока не поддерживает настройку через мастер.`,
+        "Настройка канала",
+      );
       return;
     }
     const result = await adapter.configure({
@@ -571,7 +574,10 @@ export async function setupChannels(
     }
 
     if (action === "delete" && !supportsDelete) {
-      await prompter.note(`${label} does not support deleting config entries.`, "Remove channel");
+      await prompter.note(
+        `${label} не поддерживает удаление записей конфигурации.`,
+        "Удаление канала",
+      );
       return;
     }
 
@@ -594,7 +600,7 @@ export async function setupChannels(
 
     if (action === "delete") {
       const confirmed = await prompter.confirm({
-        message: `Delete ${label} account "${accountLabel}"?`,
+        message: `Удалить аккаунт ${label} "${accountLabel}"?`,
         initialValue: false,
       });
       if (!confirmed) {
@@ -680,13 +686,13 @@ export async function setupChannels(
   if (options?.quickstartDefaults) {
     const { entries } = getChannelEntries();
     const choice = (await prompter.select({
-      message: "Select channel (QuickStart)",
+      message: "Выберите канал (QuickStart)",
       options: [
         ...buildSelectionOptions(entries),
         {
           value: "__skip__",
-          label: "Skip for now",
-          hint: `You can add channels later via \`${formatCliCommand("openclaw channels add")}\``,
+          label: "Пропустить",
+          hint: `Добавить каналы позже: \`${formatCliCommand("neiron channels add")}\``,
         },
       ],
       initialValue: quickstartDefault,
@@ -700,13 +706,13 @@ export async function setupChannels(
     while (true) {
       const { entries } = getChannelEntries();
       const choice = (await prompter.select({
-        message: "Select a channel",
+        message: "Выберите канал",
         options: [
           ...buildSelectionOptions(entries),
           {
             value: doneValue,
-            label: "Finished",
-            hint: selection.length > 0 ? "Done" : "Skip for now",
+            label: "Готово",
+            hint: selection.length > 0 ? "Завершить" : "Пропустить",
           },
         ],
         initialValue,
@@ -729,7 +735,7 @@ export async function setupChannels(
     .map((channel) => selectionNotes.get(channel))
     .filter((line): line is string => Boolean(line));
   if (selectedLines.length > 0) {
-    await prompter.note(selectedLines.join("\n"), "Selected channels");
+    await prompter.note(selectedLines.join("\n"), "Выбранные каналы");
   }
 
   if (!options?.skipDmPolicyPrompt) {

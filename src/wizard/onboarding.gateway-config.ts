@@ -61,9 +61,10 @@ export async function configureGatewayForOnboarding(
       : Number.parseInt(
           String(
             await prompter.text({
-              message: "Gateway port",
+              message: "Порт Gateway",
               initialValue: String(localPort),
-              validate: (value) => (Number.isFinite(Number(value)) ? undefined : "Invalid port"),
+              validate: (value) =>
+                Number.isFinite(Number(value)) ? undefined : "Некорректный порт",
             }),
           ),
           10,
@@ -73,13 +74,13 @@ export async function configureGatewayForOnboarding(
     flow === "quickstart"
       ? quickstartGateway.bind
       : await prompter.select<GatewayWizardSettings["bind"]>({
-          message: "Gateway bind",
+          message: "Привязка Gateway",
           options: [
-            { value: "loopback", label: "Loopback (127.0.0.1)" },
-            { value: "lan", label: "LAN (0.0.0.0)" },
+            { value: "loopback", label: "Локальный (127.0.0.1)" },
+            { value: "lan", label: "Локальная сеть (0.0.0.0)" },
             { value: "tailnet", label: "Tailnet (Tailscale IP)" },
-            { value: "auto", label: "Auto (Loopback → LAN)" },
-            { value: "custom", label: "Custom IP" },
+            { value: "auto", label: "Авто (Локальный → Сеть)" },
+            { value: "custom", label: "Свой IP" },
           ],
         });
 
@@ -88,7 +89,7 @@ export async function configureGatewayForOnboarding(
     const needsPrompt = flow !== "quickstart" || !customBindHost;
     if (needsPrompt) {
       const input = await prompter.text({
-        message: "Custom IP address",
+        message: "IP-адрес",
         placeholder: "192.168.1.100",
         initialValue: customBindHost ?? "",
         validate: validateIPv4AddressInput,
@@ -101,14 +102,14 @@ export async function configureGatewayForOnboarding(
     flow === "quickstart"
       ? quickstartGateway.authMode
       : ((await prompter.select({
-          message: "Gateway auth",
+          message: "Авторизация Gateway",
           options: [
             {
               value: "token",
-              label: "Token",
-              hint: "Recommended default (local + remote)",
+              label: "Токен",
+              hint: "Рекомендуется (локальный + удалённый доступ)",
             },
-            { value: "password", label: "Password" },
+            { value: "password", label: "Пароль" },
           ],
           initialValue: "token",
         })) as GatewayAuthChoice);
@@ -117,7 +118,7 @@ export async function configureGatewayForOnboarding(
     flow === "quickstart"
       ? quickstartGateway.tailscaleMode
       : await prompter.select<GatewayWizardSettings["tailscaleMode"]>({
-          message: "Tailscale exposure",
+          message: "Доступ через Tailscale",
           options: [...TAILSCALE_EXPOSURE_OPTIONS],
         });
 
@@ -127,7 +128,7 @@ export async function configureGatewayForOnboarding(
   if (tailscaleMode !== "off") {
     tailscaleBin = await findTailscaleBinary();
     if (!tailscaleBin) {
-      await prompter.note(TAILSCALE_MISSING_BIN_NOTE_LINES.join("\n"), "Tailscale Warning");
+      await prompter.note(TAILSCALE_MISSING_BIN_NOTE_LINES.join("\n"), "Предупреждение Tailscale");
     }
   }
 
@@ -136,7 +137,7 @@ export async function configureGatewayForOnboarding(
     await prompter.note(TAILSCALE_DOCS_LINES.join("\n"), "Tailscale");
     tailscaleResetOnExit = Boolean(
       await prompter.confirm({
-        message: "Reset Tailscale serve/funnel on exit?",
+        message: "Сбросить Tailscale serve/funnel при выходе?",
         initialValue: false,
       }),
     );
@@ -146,13 +147,16 @@ export async function configureGatewayForOnboarding(
   // - Tailscale wants bind=loopback so we never expose a non-loopback server + tailscale serve/funnel at once.
   // - Funnel requires password auth.
   if (tailscaleMode !== "off" && bind !== "loopback") {
-    await prompter.note("Tailscale requires bind=loopback. Adjusting bind to loopback.", "Note");
+    await prompter.note(
+      "Tailscale требует bind=loopback. Привязка изменена на loopback.",
+      "Примечание",
+    );
     bind = "loopback";
     customBindHost = undefined;
   }
 
   if (tailscaleMode === "funnel" && authMode !== "password") {
-    await prompter.note("Tailscale funnel requires password auth.", "Note");
+    await prompter.note("Tailscale Funnel требует авторизацию по паролю.", "Примечание");
     authMode = "password";
   }
 
@@ -173,11 +177,11 @@ export async function configureGatewayForOnboarding(
             prompter,
             explicitMode: opts.secretInputMode,
             copy: {
-              modeMessage: "How do you want to provide the gateway token?",
-              plaintextLabel: "Generate/store plaintext token",
-              plaintextHint: "Default",
-              refLabel: "Use SecretRef",
-              refHint: "Store a reference instead of plaintext",
+              modeMessage: "Как предоставить токен Gateway?",
+              plaintextLabel: "Сгенерировать/сохранить токен в открытом виде",
+              plaintextHint: "По умолчанию",
+              refLabel: "Использовать SecretRef",
+              refHint: "Сохранить ссылку вместо открытого текста",
             },
           });
     if (tokenMode === "ref") {
@@ -196,7 +200,7 @@ export async function configureGatewayForOnboarding(
           prompter,
           preferredEnvVar: "OPENCLAW_GATEWAY_TOKEN",
           copy: {
-            sourceMessage: "Where is this gateway token stored?",
+            sourceMessage: "Где хранится токен Gateway?",
             envVarPlaceholder: "OPENCLAW_GATEWAY_TOKEN",
           },
         });
@@ -210,8 +214,8 @@ export async function configureGatewayForOnboarding(
       gatewayTokenInput = gatewayToken;
     } else {
       const tokenInput = await prompter.text({
-        message: "Gateway token (blank to generate)",
-        placeholder: "Needed for multi-machine or non-loopback access",
+        message: "Токен Gateway (пусто — сгенерировать)",
+        placeholder: "Нужен для удалённого или не-loopback доступа",
         initialValue:
           quickstartTokenString ??
           normalizeGatewayTokenInput(process.env.OPENCLAW_GATEWAY_TOKEN) ??
@@ -230,9 +234,9 @@ export async function configureGatewayForOnboarding(
         prompter,
         explicitMode: opts.secretInputMode,
         copy: {
-          modeMessage: "How do you want to provide the gateway password?",
-          plaintextLabel: "Enter password now",
-          plaintextHint: "Stores the password directly in OpenClaw config",
+          modeMessage: "Как предоставить пароль Gateway?",
+          plaintextLabel: "Ввести пароль сейчас",
+          plaintextHint: "Сохраняет пароль прямо в конфигурации",
         },
       });
       if (selectedMode === "ref") {
@@ -242,7 +246,7 @@ export async function configureGatewayForOnboarding(
           prompter,
           preferredEnvVar: "OPENCLAW_GATEWAY_PASSWORD",
           copy: {
-            sourceMessage: "Where is this gateway password stored?",
+            sourceMessage: "Где хранится пароль Gateway?",
             envVarPlaceholder: "OPENCLAW_GATEWAY_PASSWORD",
           },
         });
@@ -250,7 +254,7 @@ export async function configureGatewayForOnboarding(
       } else {
         password = String(
           (await prompter.text({
-            message: "Gateway password",
+            message: "Пароль Gateway",
             validate: validateGatewayPasswordInput,
           })) ?? "",
         ).trim();

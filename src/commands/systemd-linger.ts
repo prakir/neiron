@@ -30,13 +30,13 @@ export async function ensureSystemdUserLingerInteractive(params: {
   const prompter = params.prompter ?? { note };
   const title = params.title ?? "Systemd";
   if (!(await isSystemdUserServiceAvailable())) {
-    await prompter.note("Systemd user services are unavailable. Skipping lingering checks.", title);
+    await prompter.note("Systemd user services недоступны. Пропускаем проверку lingering.", title);
     return;
   }
   const status = await readSystemdUserLingerStatus(env);
   if (!status) {
     await prompter.note(
-      "Unable to read loginctl linger status. Ensure systemd + loginctl are available.",
+      "Не удалось прочитать статус lingering. Убедитесь, что systemd + loginctl доступны.",
       title,
     );
     return;
@@ -47,19 +47,19 @@ export async function ensureSystemdUserLingerInteractive(params: {
 
   const reason =
     params.reason ??
-    "Systemd user services stop when you log out or go idle, which kills the Gateway.";
+    "Systemd user services останавливаются при выходе или бездействии, что убивает Gateway.";
   const actionNote = params.requireConfirm
-    ? "We can enable lingering now (may require sudo; writes /var/lib/systemd/linger)."
-    : "Enabling lingering now (may require sudo; writes /var/lib/systemd/linger).";
+    ? "Можно включить lingering сейчас (может потребоваться sudo; пишет в /var/lib/systemd/linger)."
+    : "Включаем lingering (может потребоваться sudo; пишет в /var/lib/systemd/linger).";
   await prompter.note(`${reason}\n${actionNote}`, title);
 
   if (params.requireConfirm && prompter.confirm) {
     const ok = await prompter.confirm({
-      message: `Enable systemd lingering for ${status.user}?`,
+      message: `Включить systemd lingering для ${status.user}?`,
       initialValue: true,
     });
     if (!ok) {
-      await prompter.note("Without lingering, the Gateway will stop when you log out.", title);
+      await prompter.note("Без lingering Gateway остановится при выходе из системы.", title);
       return;
     }
   }
@@ -69,7 +69,7 @@ export async function ensureSystemdUserLingerInteractive(params: {
     user: status.user,
   });
   if (resultNoSudo.ok) {
-    await prompter.note(`Enabled systemd lingering for ${status.user}.`, title);
+    await prompter.note(`Systemd lingering включён для ${status.user}.`, title);
     return;
   }
 
@@ -79,14 +79,14 @@ export async function ensureSystemdUserLingerInteractive(params: {
     sudoMode: "prompt",
   });
   if (result.ok) {
-    await prompter.note(`Enabled systemd lingering for ${status.user}.`, title);
+    await prompter.note(`Systemd lingering включён для ${status.user}.`, title);
     return;
   }
 
   params.runtime.error(
-    `Failed to enable lingering: ${result.stderr || result.stdout || "unknown error"}`,
+    `Не удалось включить lingering: ${result.stderr || result.stdout || "неизвестная ошибка"}`,
   );
-  await prompter.note(`Run manually: sudo loginctl enable-linger ${status.user}`, title);
+  await prompter.note(`Выполните вручную: sudo loginctl enable-linger ${status.user}`, title);
 }
 
 export async function ensureSystemdUserLingerNonInteractive(params: {
@@ -111,11 +111,11 @@ export async function ensureSystemdUserLingerNonInteractive(params: {
     sudoMode: "non-interactive",
   });
   if (result.ok) {
-    params.runtime.log(`Enabled systemd lingering for ${status.user}.`);
+    params.runtime.log(`Systemd lingering включён для ${status.user}.`);
     return;
   }
 
   params.runtime.log(
-    `Systemd lingering is disabled for ${status.user}. Run: sudo loginctl enable-linger ${status.user}`,
+    `Systemd lingering отключён для ${status.user}. Выполните: sudo loginctl enable-linger ${status.user}`,
   );
 }

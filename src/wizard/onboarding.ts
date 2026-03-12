@@ -90,7 +90,7 @@ export async function runOnboardingWizard(
           "",
           "Документация: https://neiron.net/docs/configuration",
         ].join("\n"),
-        "Config issues",
+        "Ошибки конфига",
       );
     }
     await prompter.outro(
@@ -227,28 +227,28 @@ export async function runOnboardingWizard(
   if (flow === "quickstart") {
     const formatBind = (value: "loopback" | "lan" | "auto" | "custom" | "tailnet") => {
       if (value === "loopback") {
-        return "Loopback (127.0.0.1)";
+        return "Локальный (127.0.0.1)";
       }
       if (value === "lan") {
-        return "LAN";
+        return "Локальная сеть";
       }
       if (value === "custom") {
-        return "Custom IP";
+        return "Свой IP";
       }
       if (value === "tailnet") {
         return "Tailnet (Tailscale IP)";
       }
-      return "Auto";
+      return "Авто";
     };
     const formatAuth = (value: GatewayAuthChoice) => {
       if (value === "token") {
-        return "Token (default)";
+        return "Токен (по умолчанию)";
       }
-      return "Password";
+      return "Пароль";
     };
     const formatTailscale = (value: "off" | "serve" | "funnel") => {
       if (value === "off") {
-        return "Off";
+        return "Выкл";
       }
       if (value === "serve") {
         return "Serve";
@@ -296,7 +296,7 @@ export async function runOnboardingWizard(
         "Could not resolve gateway.auth.token SecretRef for onboarding probe.",
         error instanceof Error ? error.message : String(error),
       ].join("\n"),
-      "Gateway auth",
+      "Авторизация gateway",
     );
   }
   let localGatewayPassword =
@@ -317,7 +317,7 @@ export async function runOnboardingWizard(
         "Could not resolve gateway.auth.password SecretRef for onboarding probe.",
         error instanceof Error ? error.message : String(error),
       ].join("\n"),
-      "Gateway auth",
+      "Авторизация gateway",
     );
   }
 
@@ -344,7 +344,7 @@ export async function runOnboardingWizard(
         "Could not resolve gateway.remote.token SecretRef for onboarding probe.",
         error instanceof Error ? error.message : String(error),
       ].join("\n"),
-      "Gateway auth",
+      "Авторизация gateway",
     );
   }
   const remoteProbe = remoteUrl

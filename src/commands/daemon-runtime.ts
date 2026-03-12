@@ -9,8 +9,8 @@ export const GATEWAY_DAEMON_RUNTIME_OPTIONS: Array<{
 }> = [
   {
     value: "node",
-    label: "Node (recommended)",
-    hint: "Required for WhatsApp + Telegram. Bun can corrupt memory on reconnect.",
+    label: "Node (рекомендуется)",
+    hint: "Обязателен для WhatsApp + Telegram. Bun может повреждать память при переподключении.",
   },
 ];
 

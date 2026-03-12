@@ -3,31 +3,31 @@ import { getTailnetHostname } from "../infra/tailscale.js";
 import { isIpv6Address, parseCanonicalIpAddress } from "../shared/net/ip.js";
 
 export const TAILSCALE_EXPOSURE_OPTIONS = [
-  { value: "off", label: "Off", hint: "No Tailscale exposure" },
+  { value: "off", label: "Выкл.", hint: "Без Tailscale" },
   {
     value: "serve",
     label: "Serve",
-    hint: "Private HTTPS for your tailnet (devices on Tailscale)",
+    hint: "Приватный HTTPS для tailnet (устройства в Tailscale)",
   },
   {
     value: "funnel",
     label: "Funnel",
-    hint: "Public HTTPS via Tailscale Funnel (internet)",
+    hint: "Публичный HTTPS через Tailscale Funnel (интернет)",
   },
 ] as const;
 
 export const TAILSCALE_MISSING_BIN_NOTE_LINES = [
-  "Tailscale binary not found in PATH or /Applications.",
-  "Ensure Tailscale is installed from:",
+  "Бинарный файл Tailscale не найден в PATH или /Applications.",
+  "Убедитесь, что Tailscale установлен:",
   "  https://tailscale.com/download/mac",
   "",
-  "You can continue setup, but serve/funnel will fail at runtime.",
+  "Можно продолжить настройку, но serve/funnel не будут работать.",
 ] as const;
 
 export const TAILSCALE_DOCS_LINES = [
-  "Docs:",
-  "https://docs.openclaw.ai/gateway/tailscale",
-  "https://docs.openclaw.ai/web",
+  "Документация:",
+  "https://neiron.net/docs/gateway/tailscale",
+  "https://neiron.net/docs/web",
 ] as const;
 
 function normalizeTailnetHostForUrl(rawHost: string): string | null {

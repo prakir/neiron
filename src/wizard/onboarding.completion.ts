@@ -36,9 +36,9 @@ async function resolveProfileHint(shell: ShellCompletionStatus["shell"]): Promis
 
 function formatReloadHint(shell: ShellCompletionStatus["shell"], profileHint: string): string {
   if (shell === "powershell") {
-    return "Restart your shell (or reload your PowerShell profile).";
+    return "Перезапустите оболочку (или перезагрузите профиль PowerShell).";
   }
-  return `Restart your shell or run: source ${profileHint}`;
+  return `Перезапустите оболочку или выполните: source ${profileHint}`;
 }
 
 export async function setupOnboardingShellCompletion(params: {
@@ -78,7 +78,7 @@ export async function setupOnboardingShellCompletion(params: {
       params.flow === "quickstart"
         ? true
         : await params.prompter.confirm({
-            message: `Enable ${completionStatus.shell} shell completion for ${cliName}?`,
+            message: `Включить автодополнение ${completionStatus.shell} для ${cliName}?`,
             initialValue: true,
           });
 
@@ -90,8 +90,8 @@ export async function setupOnboardingShellCompletion(params: {
     const cacheGenerated = await deps.ensureCompletionCacheExists(cliName);
     if (!cacheGenerated) {
       await params.prompter.note(
-        `Failed to generate completion cache. Run \`${cliName} completion --install\` later.`,
-        "Shell completion",
+        `Не удалось создать кэш автодополнения. Выполните \`${cliName} completion --install\` позже.`,
+        "Автодополнение",
       );
       return;
     }
@@ -101,8 +101,8 @@ export async function setupOnboardingShellCompletion(params: {
 
     const profileHint = await resolveProfileHint(completionStatus.shell);
     await params.prompter.note(
-      `Shell completion installed. ${formatReloadHint(completionStatus.shell, profileHint)}`,
-      "Shell completion",
+      `Автодополнение установлено. ${formatReloadHint(completionStatus.shell, profileHint)}`,
+      "Автодополнение",
     );
   }
   // Case 4: Both profile and cache exist (using cached version) - all good, nothing to do

@@ -68,7 +68,7 @@ export async function finalizeOnboardingWizard(
     process.platform === "linux" ? await isSystemdUserServiceAvailable() : true;
   if (process.platform === "linux" && !systemdAvailable) {
     await prompter.note(
-      "Systemd user services are unavailable. Skipping lingering checks and service install.",
+      "Systemd user services недоступны. Пропускаем проверку lingering и установку сервиса.",
       "Systemd",
     );
   }
@@ -82,7 +82,7 @@ export async function finalizeOnboardingWizard(
         note: prompter.note,
       },
       reason:
-        "Linux installs use a systemd user service by default. Without lingering, systemd stops the user session on logout/idle and kills the Gateway.",
+        "В Linux по умолчанию используется systemd user service. Без lingering systemd завершает пользовательскую сессию при выходе и останавливает Gateway.",
       requireConfirm: false,
     });
   }
@@ -98,15 +98,15 @@ export async function finalizeOnboardingWizard(
     installDaemon = true;
   } else {
     installDaemon = await prompter.confirm({
-      message: "Install Gateway service (recommended)",
+      message: "Установить сервис Gateway (рекомендуется)",
       initialValue: true,
     });
   }
 
   if (process.platform === "linux" && !systemdAvailable && installDaemon) {
     await prompter.note(
-      "Systemd user services are unavailable; skipping service install. Use your container supervisor or `docker compose up -d`.",
-      "Gateway service",
+      "Systemd user services недоступны; установка сервиса пропущена. Используйте ваш супервизор контейнеров или `docker compose up -d`.",
+      "Сервис Gateway",
     );
     installDaemon = false;
   }
@@ -116,33 +116,33 @@ export async function finalizeOnboardingWizard(
       flow === "quickstart"
         ? DEFAULT_GATEWAY_DAEMON_RUNTIME
         : await prompter.select({
-            message: "Gateway service runtime",
+            message: "Среда выполнения сервиса Gateway",
             options: GATEWAY_DAEMON_RUNTIME_OPTIONS,
             initialValue: opts.daemonRuntime ?? DEFAULT_GATEWAY_DAEMON_RUNTIME,
           });
     if (flow === "quickstart") {
       await prompter.note(
-        "QuickStart uses Node for the Gateway service (stable + supported).",
-        "Gateway service runtime",
+        "QuickStart использует Node для сервиса Gateway (стабильный + поддерживаемый).",
+        "Среда выполнения сервиса Gateway",
       );
     }
     const service = resolveGatewayService();
     const loaded = await service.isLoaded({ env: process.env });
     if (loaded) {
       const action = await prompter.select({
-        message: "Gateway service already installed",
+        message: "Сервис Gateway уже установлен",
         options: [
-          { value: "restart", label: "Restart" },
-          { value: "reinstall", label: "Reinstall" },
-          { value: "skip", label: "Skip" },
+          { value: "restart", label: "Перезапустить" },
+          { value: "reinstall", label: "Переустановить" },
+          { value: "skip", label: "Пропустить" },
         ],
       });
       if (action === "restart") {
         await withWizardProgress(
-          "Gateway service",
-          { doneMessage: "Gateway service restarted." },
+          "Сервис Gateway",
+          { doneMessage: "Сервис Gateway перезапущен." },
           async (progress) => {
-            progress.update("Restarting Gateway service…");
+            progress.update("Перезапуск сервиса Gateway…");
             await service.restart({
               env: process.env,
               stdout: process.stdout,
@@ -151,10 +151,10 @@ export async function finalizeOnboardingWizard(
         );
       } else if (action === "reinstall") {
         await withWizardProgress(
-          "Gateway service",
-          { doneMessage: "Gateway service uninstalled." },
+          "Сервис Gateway",
+          { doneMessage: "Сервис Gateway удалён." },
           async (progress) => {
-            progress.update("Uninstalling Gateway service…");
+            progress.update("Удаление сервиса Gateway…");
             await service.uninstall({ env: process.env, stdout: process.stdout });
           },
         );
@@ -162,22 +162,22 @@ export async function finalizeOnboardingWizard(
     }
 
     if (!loaded || (loaded && !(await service.isLoaded({ env: process.env })))) {
-      const progress = prompter.progress("Gateway service");
+      const progress = prompter.progress("Сервис Gateway");
       let installError: string | null = null;
       try {
-        progress.update("Preparing Gateway service…");
+        progress.update("Подготовка сервиса Gateway…");
         const tokenResolution = await resolveGatewayInstallToken({
           config: nextConfig,
           env: process.env,
         });
         for (const warning of tokenResolution.warnings) {
-          await prompter.note(warning, "Gateway service");
+          await prompter.note(warning, "Сервис Gateway");
         }
         if (tokenResolution.unavailableReason) {
           installError = [
-            "Gateway install blocked:",
+            "Установка Gateway заблокирована:",
             tokenResolution.unavailableReason,
-            "Fix gateway auth config/token input and rerun onboarding.",
+            "Исправьте настройки авторизации Gateway и перезапустите настройку.",
           ].join(" ");
         } else {
           const { programArguments, workingDirectory, environment } = await buildGatewayInstallPlan(
@@ -190,7 +190,7 @@ export async function finalizeOnboardingWizard(
             },
           );
 
-          progress.update("Installing Gateway service…");
+          progress.update("Установка сервиса Gateway…");
           await service.install({
             env: process.env,
             stdout: process.stdout,
@@ -203,11 +203,11 @@ export async function finalizeOnboardingWizard(
         installError = err instanceof Error ? err.message : String(err);
       } finally {
         progress.stop(
-          installError ? "Gateway service install failed." : "Gateway service installed.",
+          installError ? "Ошибка установки сервиса Gateway." : "Сервис Gateway установлен.",
         );
       }
       if (installError) {
-        await prompter.note(`Gateway service install failed: ${installError}`, "Gateway");
+        await prompter.note(`Ошибка установки сервиса Gateway: ${installError}`, "Gateway");
         await prompter.note(gatewayInstallErrorHint(), "Gateway");
       }
     }
@@ -232,11 +232,11 @@ export async function finalizeOnboardingWizard(
       runtime.error(formatHealthCheckFailure(err));
       await prompter.note(
         [
-          "Docs:",
-          "https://docs.openclaw.ai/gateway/health",
-          "https://docs.openclaw.ai/gateway/troubleshooting",
+          "Документация:",
+          "https://neiron.net/docs/gateway/health",
+          "https://neiron.net/docs/gateway/troubleshooting",
         ].join("\n"),
-        "Health check help",
+        "Проверка состояния",
       );
     }
   }
@@ -252,12 +252,12 @@ export async function finalizeOnboardingWizard(
 
   await prompter.note(
     [
-      "Add nodes for extra features:",
-      "- macOS app (system + notifications)",
-      "- iOS app (camera/canvas)",
-      "- Android app (camera/canvas)",
+      "Подключите узлы для дополнительных возможностей:",
+      "- Приложение macOS (системные + уведомления)",
+      "- Приложение iOS (камера/холст)",
+      "- Приложение Android (камера/холст)",
     ].join("\n"),
-    "Optional apps",
+    "Дополнительные приложения",
   );
 
   const controlUiBasePath =
@@ -299,8 +299,8 @@ export async function finalizeOnboardingWizard(
     password: settings.authMode === "password" ? resolvedGatewayPassword : "",
   });
   const gatewayStatusLine = gatewayProbe.ok
-    ? "Gateway: reachable"
-    : `Gateway: not detected${gatewayProbe.detail ? ` (${gatewayProbe.detail})` : ""}`;
+    ? "Gateway: доступен"
+    : `Gateway: не обнаружен${gatewayProbe.detail ? ` (${gatewayProbe.detail})` : ""}`;
   const bootstrapPath = path.join(
     resolveUserPath(options.workspaceDir),
     DEFAULT_BOOTSTRAP_FILENAME,
@@ -312,17 +312,17 @@ export async function finalizeOnboardingWizard(
 
   await prompter.note(
     [
-      `Web UI: ${links.httpUrl}`,
+      `Веб-интерфейс: ${links.httpUrl}`,
       settings.authMode === "token" && settings.gatewayToken
-        ? `Web UI (with token): ${authedUrl}`
+        ? `Веб-интерфейс (с токеном): ${authedUrl}`
         : undefined,
       `Gateway WS: ${links.wsUrl}`,
       gatewayStatusLine,
-      "Docs: https://docs.openclaw.ai/web/control-ui",
+      "Документация: https://neiron.net/docs/web/control-ui",
     ]
       .filter(Boolean)
       .join("\n"),
-    "Control UI",
+    "Панель управления",
   );
 
   let controlUiOpened = false;
@@ -335,34 +335,34 @@ export async function finalizeOnboardingWizard(
     if (hasBootstrap) {
       await prompter.note(
         [
-          "This is the defining action that makes your agent you.",
-          "Please take your time.",
-          "The more you tell it, the better the experience will be.",
-          'We will send: "Wake up, my friend!"',
+          "Это главное действие, которое определяет вашего агента.",
+          "Не торопитесь.",
+          "Чем больше вы расскажете, тем лучше будет результат.",
+          "Мы отправим: «Проснись, друг!»",
         ].join("\n"),
-        "Start TUI (best option!)",
+        "Запуск TUI (лучший вариант!)",
       );
     }
 
     await prompter.note(
       [
-        "Gateway token: shared auth for the Gateway + Control UI.",
-        "Stored in: ~/.openclaw/openclaw.json (gateway.auth.token) or OPENCLAW_GATEWAY_TOKEN.",
-        `View token: ${formatCliCommand("openclaw config get gateway.auth.token")}`,
-        `Generate token: ${formatCliCommand("openclaw doctor --generate-gateway-token")}`,
-        "Web UI keeps dashboard URL tokens in memory for the current tab and strips them from the URL after load.",
-        `Open the dashboard anytime: ${formatCliCommand("openclaw dashboard --no-open")}`,
-        "If prompted: paste the token into Control UI settings (or use the tokenized dashboard URL).",
+        "Токен Gateway: общая авторизация для Gateway + панели управления.",
+        "Хранится в: ~/.openclaw/openclaw.json (gateway.auth.token) или OPENCLAW_GATEWAY_TOKEN.",
+        `Посмотреть токен: ${formatCliCommand("neiron config get gateway.auth.token")}`,
+        `Сгенерировать токен: ${formatCliCommand("neiron doctor --generate-gateway-token")}`,
+        "Веб-интерфейс хранит токены в памяти текущей вкладки и удаляет их из URL после загрузки.",
+        `Открыть панель: ${formatCliCommand("neiron dashboard --no-open")}`,
+        "При запросе: вставьте токен в настройки панели (или используйте URL с токеном).",
       ].join("\n"),
-      "Token",
+      "Токен",
     );
 
     hatchChoice = await prompter.select({
-      message: "How do you want to hatch your bot?",
+      message: "Как запустить бота?",
       options: [
-        { value: "tui", label: "Hatch in TUI (recommended)" },
-        { value: "web", label: "Open the Web UI" },
-        { value: "later", label: "Do this later" },
+        { value: "tui", label: "Запустить в TUI (рекомендуется)" },
+        { value: "web", label: "Открыть веб-интерфейс" },
+        { value: "later", label: "Сделать позже" },
       ],
       initialValue: "tui",
     });
@@ -375,7 +375,7 @@ export async function finalizeOnboardingWizard(
         password: settings.authMode === "password" ? resolvedGatewayPassword : "",
         // Safety: onboarding TUI should not auto-deliver to lastProvider/lastTo.
         deliver: false,
-        message: hasBootstrap ? "Wake up, my friend!" : undefined,
+        message: hasBootstrap ? "Проснись, друг!" : undefined,
       });
       launchedTui = true;
     } else if (hatchChoice === "web") {
@@ -398,37 +398,37 @@ export async function finalizeOnboardingWizard(
       }
       await prompter.note(
         [
-          `Dashboard link (with token): ${authedUrl}`,
+          `Ссылка на панель (с токеном): ${authedUrl}`,
           controlUiOpened
-            ? "Opened in your browser. Keep that tab to control OpenClaw."
-            : "Copy/paste this URL in a browser on this machine to control OpenClaw.",
+            ? "Открыто в браузере. Не закрывайте эту вкладку для управления."
+            : "Скопируйте эту ссылку и откройте в браузере для управления.",
           controlUiOpenHint,
         ]
           .filter(Boolean)
           .join("\n"),
-        "Dashboard ready",
+        "Панель готова",
       );
     } else {
       await prompter.note(
-        `When you're ready: ${formatCliCommand("openclaw dashboard --no-open")}`,
-        "Later",
+        `Когда будете готовы: ${formatCliCommand("neiron dashboard --no-open")}`,
+        "Позже",
       );
     }
   } else if (opts.skipUi) {
-    await prompter.note("Skipping Control UI/TUI prompts.", "Control UI");
+    await prompter.note("Пропуск панели управления и TUI.", "Панель управления");
   }
 
   await prompter.note(
     [
-      "Back up your agent workspace.",
-      "Docs: https://docs.openclaw.ai/concepts/agent-workspace",
+      "Сделайте резервную копию рабочей области агента.",
+      "Документация: https://neiron.net/docs/concepts/agent-workspace",
     ].join("\n"),
-    "Workspace backup",
+    "Резервное копирование",
   );
 
   await prompter.note(
-    "Running agents on your computer is risky — harden your setup: https://docs.openclaw.ai/security",
-    "Security",
+    "Запуск агентов на вашем компьютере несёт риски — укрепите безопасность: https://neiron.net/docs/security",
+    "Безопасность",
   );
 
   await setupOnboardingShellCompletion({ flow, prompter });
@@ -459,15 +459,15 @@ export async function finalizeOnboardingWizard(
 
     await prompter.note(
       [
-        `Dashboard link (with token): ${authedUrl}`,
+        `Ссылка на панель (с токеном): ${authedUrl}`,
         controlUiOpened
-          ? "Opened in your browser. Keep that tab to control OpenClaw."
-          : "Copy/paste this URL in a browser on this machine to control OpenClaw.",
+          ? "Открыто в браузере. Не закрывайте эту вкладку для управления."
+          : "Скопируйте эту ссылку и откройте в браузере для управления.",
         controlUiOpenHint,
       ]
         .filter(Boolean)
         .join("\n"),
-      "Dashboard ready",
+      "Панель готова",
     );
   }
 
@@ -483,44 +483,44 @@ export async function finalizeOnboardingWizard(
     const envAvailable = entry ? hasKeyInEnv(entry) : false;
     const hasKey = keyConfigured || envAvailable;
     const keySource = storedKey
-      ? "API key: stored in config."
+      ? "API-ключ: сохранён в конфигурации."
       : keyConfigured
-        ? "API key: configured via secret reference."
+        ? "API-ключ: настроен через секретную ссылку."
         : envAvailable
-          ? `API key: provided via ${entry?.envKeys.join(" / ")} env var.`
+          ? `API-ключ: предоставлен через переменную ${entry?.envKeys.join(" / ")}.`
           : undefined;
     if (webSearchEnabled !== false && hasKey) {
       await prompter.note(
         [
-          "Web search is enabled, so your agent can look things up online when needed.",
+          "Веб-поиск включён — ваш агент может искать информацию в интернете.",
           "",
-          `Provider: ${label}`,
+          `Провайдер: ${label}`,
           ...(keySource ? [keySource] : []),
-          "Docs: https://docs.openclaw.ai/tools/web",
+          "Документация: https://neiron.net/docs/tools/web",
         ].join("\n"),
-        "Web search",
+        "Веб-поиск",
       );
     } else if (!hasKey) {
       await prompter.note(
         [
-          `Provider ${label} is selected but no API key was found.`,
-          "web_search will not work until a key is added.",
-          `  ${formatCliCommand("openclaw configure --section web")}`,
+          `Провайдер ${label} выбран, но API-ключ не найден.`,
+          "Веб-поиск не будет работать, пока ключ не будет добавлен.",
+          `  ${formatCliCommand("neiron configure --section web")}`,
           "",
-          `Get your key at: ${entry?.signupUrl ?? "https://docs.openclaw.ai/tools/web"}`,
-          "Docs: https://docs.openclaw.ai/tools/web",
+          `Получите ключ: ${entry?.signupUrl ?? "https://neiron.net/docs/tools/web"}`,
+          "Документация: https://neiron.net/docs/tools/web",
         ].join("\n"),
-        "Web search",
+        "Веб-поиск",
       );
     } else {
       await prompter.note(
         [
-          `Web search (${label}) is configured but disabled.`,
-          `Re-enable: ${formatCliCommand("openclaw configure --section web")}`,
+          `Веб-поиск (${label}) настроен, но отключён.`,
+          `Включить: ${formatCliCommand("neiron configure --section web")}`,
           "",
-          "Docs: https://docs.openclaw.ai/tools/web",
+          "Документация: https://neiron.net/docs/tools/web",
         ].join("\n"),
-        "Web search",
+        "Веб-поиск",
       );
     }
   } else {
@@ -534,20 +534,20 @@ export async function finalizeOnboardingWizard(
     if (legacyDetected) {
       await prompter.note(
         [
-          `Web search is available via ${legacyDetected.label} (auto-detected).`,
-          "Docs: https://docs.openclaw.ai/tools/web",
+          `Веб-поиск доступен через ${legacyDetected.label} (определён автоматически).`,
+          "Документация: https://neiron.net/docs/tools/web",
         ].join("\n"),
-        "Web search",
+        "Веб-поиск",
       );
     } else {
       await prompter.note(
         [
-          "Web search was skipped. You can enable it later:",
-          `  ${formatCliCommand("openclaw configure --section web")}`,
+          "Веб-поиск пропущен. Включить позже:",
+          `  ${formatCliCommand("neiron configure --section web")}`,
           "",
-          "Docs: https://docs.openclaw.ai/tools/web",
+          "Документация: https://neiron.net/docs/tools/web",
         ].join("\n"),
-        "Web search",
+        "Веб-поиск",
       );
     }
   }

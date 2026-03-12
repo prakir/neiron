@@ -65,16 +65,16 @@ export async function setupSkills(
 
   await prompter.note(
     [
-      `Eligible: ${eligible.length}`,
-      `Missing requirements: ${missing.length}`,
-      `Unsupported on this OS: ${unsupportedOs.length}`,
-      `Blocked by allowlist: ${blocked.length}`,
+      `Доступные: ${eligible.length}`,
+      `Отсутствуют зависимости: ${missing.length}`,
+      `Не поддерживается на этой ОС: ${unsupportedOs.length}`,
+      `Заблокировано списком разрешённых: ${blocked.length}`,
     ].join("\n"),
-    "Skills status",
+    "Статус навыков",
   );
 
   const shouldConfigure = await prompter.confirm({
-    message: "Configure skills now? (recommended)",
+    message: "Настроить навыки? (рекомендуется)",
     initialValue: true,
   });
   if (!shouldConfigure) {
@@ -87,12 +87,12 @@ export async function setupSkills(
   let next: OpenClawConfig = cfg;
   if (installable.length > 0) {
     const toInstall = await prompter.multiselect({
-      message: "Install missing skill dependencies",
+      message: "Установить недостающие зависимости навыков",
       options: [
         {
           value: "__skip__",
-          label: "Skip for now",
-          hint: "Continue without installing dependencies",
+          label: "Пропустить",
+          hint: "Продолжить без установки зависимостей",
         },
         ...installable.map((skill) => ({
           value: skill.name,
@@ -116,22 +116,22 @@ export async function setupSkills(
     if (needsBrewPrompt) {
       await prompter.note(
         [
-          "Many skill dependencies are shipped via Homebrew.",
-          "Without brew, you'll need to build from source or download releases manually.",
+          "Многие зависимости навыков устанавливаются через Homebrew.",
+          "Без brew придётся собирать из исходников или скачивать релизы вручную.",
         ].join("\n"),
-        "Homebrew recommended",
+        "Рекомендуется Homebrew",
       );
       const showBrewInstall = await prompter.confirm({
-        message: "Show Homebrew install command?",
+        message: "Показать команду установки Homebrew?",
         initialValue: true,
       });
       if (showBrewInstall) {
         await prompter.note(
           [
-            "Run:",
+            "Выполните:",
             '/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"',
           ].join("\n"),
-          "Homebrew install",
+          "Установка Homebrew",
         );
       }
     }
@@ -141,7 +141,7 @@ export async function setupSkills(
     );
     if (needsNodeManagerPrompt) {
       const nodeManager = (await prompter.select({
-        message: "Preferred node manager for skill installs",
+        message: "Менеджер пакетов Node для установки навыков",
         options: resolveNodeManagerOptions(),
       })) as "npm" | "pnpm" | "bun";
       next = {
@@ -165,7 +165,7 @@ export async function setupSkills(
       if (!installId) {
         continue;
       }
-      const spin = prompter.progress(`Installing ${name}…`);
+      const spin = prompter.progress(`Установка ${name}…`);
       const result = await installSkill({
         workspaceDir,
         skillName: target.name,
@@ -174,7 +174,9 @@ export async function setupSkills(
       });
       const warnings = result.warnings ?? [];
       if (result.ok) {
-        spin.stop(warnings.length > 0 ? `Installed ${name} (with warnings)` : `Installed ${name}`);
+        spin.stop(
+          warnings.length > 0 ? `${name} установлен (с предупреждениями)` : `${name} установлен`,
+        );
         for (const warning of warnings) {
           runtime.log(warning);
         }
@@ -182,7 +184,7 @@ export async function setupSkills(
       }
       const code = result.code == null ? "" : ` (exit ${result.code})`;
       const detail = summarizeInstallFailure(result.message);
-      spin.stop(`Install failed: ${name}${code}${detail ? ` — ${detail}` : ""}`);
+      spin.stop(`Ошибка установки: ${name}${code}${detail ? ` — ${detail}` : ""}`);
       for (const warning of warnings) {
         runtime.log(warning);
       }
@@ -192,9 +194,9 @@ export async function setupSkills(
         runtime.log(result.stdout.trim());
       }
       runtime.log(
-        `Tip: run \`${formatCliCommand("openclaw doctor")}\` to review skills + requirements.`,
+        `Совет: выполните \`${formatCliCommand("neiron doctor")}\` для проверки навыков и зависимостей.`,
       );
-      runtime.log("Docs: https://docs.openclaw.ai/skills");
+      runtime.log("Документация: https://neiron.net/docs/skills");
     }
   }
 
@@ -203,7 +205,7 @@ export async function setupSkills(
       continue;
     }
     const wantsKey = await prompter.confirm({
-      message: `Set ${skill.primaryEnv} for ${skill.name}?`,
+      message: `Установить ${skill.primaryEnv} для ${skill.name}?`,
       initialValue: false,
     });
     if (!wantsKey) {
@@ -211,8 +213,8 @@ export async function setupSkills(
     }
     const apiKey = String(
       await prompter.text({
-        message: `Enter ${skill.primaryEnv}`,
-        validate: (value) => (value?.trim() ? undefined : "Required"),
+        message: `Введите ${skill.primaryEnv}`,
+        validate: (value) => (value?.trim() ? undefined : "Обязательное поле"),
       }),
     );
     next = upsertSkillEntry(next, skill.skillKey, { apiKey: normalizeSecretInput(apiKey) });

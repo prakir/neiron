@@ -1,4 +1,5 @@
 import { en } from "../locales/en.ts";
+import { ru } from "../locales/ru.ts";
 import {
   DEFAULT_LOCALE,
   SUPPORTED_LOCALES,
@@ -14,7 +15,7 @@ export { SUPPORTED_LOCALES, isSupportedLocale };
 
 class I18nManager {
   private locale: Locale = DEFAULT_LOCALE;
-  private translations: Partial<Record<Locale, TranslationMap>> = { [DEFAULT_LOCALE]: en };
+  private translations: Partial<Record<Locale, TranslationMap>> = { en, ru };
   private subscribers: Set<Subscriber> = new Set();
 
   constructor() {
@@ -45,7 +46,7 @@ class I18nManager {
   }
 
   public async setLocale(locale: Locale) {
-    const needsTranslationLoad = locale !== DEFAULT_LOCALE && !this.translations[locale];
+    const needsTranslationLoad = !this.translations[locale];
     if (this.locale === locale && !needsTranslationLoad) {
       return;
     }
@@ -95,8 +96,8 @@ class I18nManager {
     }
 
     // Fallback to English.
-    if (value === undefined && this.locale !== DEFAULT_LOCALE) {
-      value = this.translations[DEFAULT_LOCALE];
+    if (value === undefined && this.locale !== "en") {
+      value = this.translations["en"];
       for (const k of keys) {
         if (value && typeof value === "object") {
           value = (value as Record<string, unknown>)[k];

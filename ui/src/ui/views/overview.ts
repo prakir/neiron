@@ -25,6 +25,14 @@ export type OverviewProps = {
   onSessionKeyChange: (next: string) => void;
   onConnect: () => void;
   onRefresh: () => void;
+  // Neiron Cloud
+  neironApiKey: string;
+  neironServerUrl: string;
+  neironConnected: boolean;
+  neironStatus: string | null;
+  onNeironApiKeyChange: (next: string) => void;
+  onNeironServerUrlChange: (next: string) => void;
+  onNeironConnect: () => void;
 };
 
 export function renderOverview(props: OverviewProps) {
@@ -194,6 +202,59 @@ export function renderOverview(props: OverviewProps) {
   const currentLocale = i18n.getLocale();
 
   return html`
+    <!-- Нейрон Cloud Connection -->
+    <section>
+      <div class="card" style="border: 1px solid var(--accent-subtle); background: linear-gradient(135deg, var(--card), color-mix(in srgb, var(--accent) 3%, var(--card)));">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <div class="card-title">${t("neiron.connect.title")}</div>
+          ${
+            props.neironConnected
+              ? html`
+                  <span style="color: var(--success); font-size: 12px; font-weight: 600">● Connected</span>
+                `
+              : ""
+          }
+        </div>
+        <div class="card-sub">${t("neiron.connect.subtitle")}</div>
+        <div class="form-grid" style="margin-top: 16px; max-width: 600px;">
+          <label class="field">
+            <span>${t("neiron.connect.apiKeyLabel")}</span>
+            <input
+              type="password"
+              .value=${props.neironApiKey}
+              @input=${(e: Event) => props.onNeironApiKeyChange((e.target as HTMLInputElement).value)}
+              placeholder=${t("neiron.connect.apiKeyPlaceholder")}
+            />
+          </label>
+          <label class="field">
+            <span>${t("neiron.connect.serverLabel")}</span>
+            <input
+              type="text"
+              .value=${props.neironServerUrl}
+              @input=${(e: Event) => props.onNeironServerUrlChange((e.target as HTMLInputElement).value)}
+            />
+          </label>
+        </div>
+        <div class="row" style="margin-top: 14px; gap: 12px;">
+          <button class="btn primary" @click=${() => props.onNeironConnect()}>${t("neiron.connect.connectBtn")}</button>
+          <a
+            href="https://neiron.net/dashboard"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="font-size: 13px; color: var(--accent);"
+          >${t("neiron.connect.getKey")}</a>
+        </div>
+        ${props.neironStatus ? html`<div style="margin-top: 10px; font-size: 13px; color: ${props.neironStatus.startsWith("Error") || props.neironStatus.startsWith("Ошибка") ? "var(--danger)" : "var(--success)"};">${props.neironStatus}</div>` : ""}
+      </div>
+    </section>
+
+    <div style="display: flex; align-items: center; gap: 16px; margin: 4px 0;">
+      <div style="flex: 1; height: 1px; background: var(--border);"></div>
+      <span class="muted" style="font-size: 12px; white-space: nowrap;">${t("neiron.connect.orLocalGateway")}</span>
+      <div style="flex: 1; height: 1px; background: var(--border);"></div>
+    </div>
+
     <section class="grid grid-cols-2">
       <div class="card">
         <div class="card-title">${t("overview.access.title")}</div>

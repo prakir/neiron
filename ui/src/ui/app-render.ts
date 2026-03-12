@@ -251,11 +251,11 @@ export function renderApp(state: AppViewState) {
           </button>
           <div class="brand">
             <div class="brand-logo">
-              <img src=${basePath ? `${basePath}/favicon.svg` : "/favicon.svg"} alt="OpenClaw" />
+              <img src=${basePath ? `${basePath}/neiron-logo.png` : "/neiron-logo.png"} alt="Нейрон" />
             </div>
             <div class="brand-text">
-              <div class="brand-title">OPENCLAW</div>
-              <div class="brand-sub">Gateway Dashboard</div>
+              <div class="brand-title">НЕЙРОН</div>
+              <div class="brand-sub">Панель управления</div>
             </div>
           </div>
         </div>
@@ -372,6 +372,13 @@ export function renderApp(state: AppViewState) {
                 },
                 onConnect: () => state.connect(),
                 onRefresh: () => state.loadOverview(),
+                neironApiKey: state.neironApiKey,
+                neironServerUrl: state.neironServerUrl,
+                neironConnected: state.neironConnected,
+                neironStatus: state.neironStatus,
+                onNeironApiKeyChange: (next: string) => (state.neironApiKey = next),
+                onNeironServerUrlChange: (next: string) => (state.neironServerUrl = next),
+                onNeironConnect: () => state.connectNeiron(),
               })
             : nothing
         }

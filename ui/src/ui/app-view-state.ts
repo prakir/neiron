@@ -319,4 +319,10 @@ export type AppViewState = {
     handleOpenSidebar: (content: string) => void;
     handleCloseSidebar: () => void;
     handleSplitRatioChange: (ratio: number) => void;
+    // Neiron Cloud
+    neironApiKey: string;
+    neironServerUrl: string;
+    neironConnected: boolean;
+    neironStatus: string | null;
+    connectNeiron: () => void;
   };

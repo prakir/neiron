@@ -123,6 +123,19 @@ export const en: TranslationMap = {
     ptBR: "Português (Brazilian Portuguese)",
     de: "Deutsch (German)",
     es: "Español (Spanish)",
+    ru: "Русский (Russian)",
+  },
+  neiron: {
+    connect: {
+      title: "Neiron Cloud",
+      subtitle: "Connect to Neiron for access to Claude, ChatGPT, and local models.",
+      apiKeyLabel: "API Key",
+      apiKeyPlaceholder: "nk_live_...",
+      serverLabel: "Server",
+      connectBtn: "Connect",
+      getKey: "Get a key at neiron.net →",
+      orLocalGateway: "or connect to a local gateway",
+    },
   },
   cron: {
     summary: {

@@ -60,6 +60,12 @@ import type { ExecApprovalsFile, ExecApprovalsSnapshot } from "./controllers/exe
 import type { SkillMessage } from "./controllers/skills.ts";
 import type { GatewayBrowserClient, GatewayHelloOk } from "./gateway.ts";
 import type { Tab } from "./navigation.ts";
+import {
+  NeironClient,
+  loadNeironSettings,
+  saveNeironSettings,
+  type NeironSettings,
+} from "./neiron-client.ts";
 import { loadSettings, type UiSettings } from "./storage.ts";
 import type { ResolvedTheme, ThemeMode } from "./theme.ts";
 import type {
@@ -378,6 +384,14 @@ export class OpenClawApp extends LitElement {
   @state() logsMaxBytes = 250_000;
   @state() logsAtBottom = true;
 
+  // Neiron Cloud state
+  private neironSettings: NeironSettings = loadNeironSettings();
+  private neironClient: NeironClient | null = null;
+  @state() neironApiKey = this.neironSettings.apiKey;
+  @state() neironServerUrl = this.neironSettings.serverUrl;
+  @state() neironConnected = false;
+  @state() neironStatus: string | null = null;
+
   client: GatewayBrowserClient | null = null;
   private chatScrollFrame: number | null = null;
   private chatScrollTimeout: number | null = null;
@@ -422,6 +436,83 @@ export class OpenClawApp extends LitElement {
 
   connect() {
     connectGatewayInternal(this as unknown as Parameters<typeof connectGatewayInternal>[0]);
+  }
+
+  connectNeiron() {
+    if (!this.neironApiKey.trim()) {
+      this.neironStatus = "Ошибка: введите API-ключ";
+      return;
+    }
+    const settings: NeironSettings = {
+      apiKey: this.neironApiKey.trim(),
+      serverUrl: this.neironServerUrl.trim() || "https://api.neiron.net",
+    };
+    saveNeironSettings(settings);
+
+    if (this.neironClient) {
+      this.neironClient.stop();
+    }
+
+    this.neironStatus = "Подключение...";
+    this.neironClient = new NeironClient(settings, {
+      onConnected: (user, _models) => {
+        this.neironConnected = true;
+        this.neironStatus = `Подключено: ${user.name} (${user.plan})`;
+      },
+      onDisconnected: (reason) => {
+        this.neironConnected = false;
+        this.neironStatus = reason ? `Отключено: ${reason}` : null;
+      },
+      onError: (error) => {
+        this.neironConnected = false;
+        this.neironStatus = `Ошибка: ${error}`;
+      },
+      onChatStream: (content, _model) => {
+        // Accumulate streaming text - same as handleChatEvent delta
+        this.chatStream = (this.chatStream ?? "") + content;
+      },
+      onChatDone: (content, model) => {
+        // Finalize message into chatMessages - same as handleChatEvent final
+        this.chatMessages = [
+          ...this.chatMessages,
+          {
+            role: "assistant",
+            content: [{ type: "text", text: content }],
+            timestamp: Date.now(),
+            model,
+          },
+        ];
+        this.chatStream = null;
+        this.chatRunId = null;
+        this.chatStreamStartedAt = null;
+        this.chatSending = false;
+      },
+      onChatError: (error) => {
+        this.chatStream = null;
+        this.chatRunId = null;
+        this.chatStreamStartedAt = null;
+        this.chatSending = false;
+        this.lastError = error;
+      },
+    });
+    this.neironClient.start();
+  }
+
+  sendNeironChat(message: string) {
+    if (!this.neironClient?.connected) {
+      return;
+    }
+    const now = Date.now();
+    // Add user message to chat
+    this.chatMessages = [
+      ...this.chatMessages,
+      { role: "user", content: [{ type: "text", text: message }], timestamp: now },
+    ];
+    this.chatSending = true;
+    this.chatRunId = generateUUID();
+    this.chatStream = "";
+    this.chatStreamStartedAt = now;
+    this.neironClient.sendChat(message);
   }
 
   handleChatScroll(event: Event) {
@@ -498,6 +589,17 @@ export class OpenClawApp extends LitElement {
     messageOverride?: string,
     opts?: Parameters<typeof handleSendChatInternal>[2],
   ) {
+    // If Neiron is connected and gateway is NOT, use Neiron
+    if (this.neironConnected && !this.connected) {
+      const message = (messageOverride ?? this.chatMessage).trim();
+      if (!message) {
+        return;
+      }
+      this.chatMessage = "";
+      this.sendNeironChat(message);
+      return;
+    }
+    // Otherwise use normal gateway flow
     await handleSendChatInternal(
       this as unknown as Parameters<typeof handleSendChatInternal>[0],
       messageOverride,

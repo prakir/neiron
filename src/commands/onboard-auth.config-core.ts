@@ -12,6 +12,12 @@ import {
   XIAOMI_DEFAULT_MODEL_ID,
 } from "../agents/models-config.providers.js";
 import {
+  buildNeironModelDefinition,
+  NEIRON_BASE_URL,
+  NEIRON_DEFAULT_MODEL_REF,
+  NEIRON_MODEL_CATALOG,
+} from "../agents/neiron-models.js";
+import {
   buildSyntheticModelDefinition,
   SYNTHETIC_BASE_URL,
   SYNTHETIC_DEFAULT_MODEL_REF,
@@ -665,4 +671,41 @@ export function applyModelStudioConfig(cfg: OpenClawConfig): OpenClawConfig {
 export function applyModelStudioConfigCn(cfg: OpenClawConfig): OpenClawConfig {
   const next = applyModelStudioProviderConfigCn(cfg);
   return applyAgentDefaultModelPrimary(next, MODELSTUDIO_DEFAULT_MODEL_REF);
+}
+
+export function applyNeironProviderConfig(cfg: OpenClawConfig): OpenClawConfig {
+  const models = { ...cfg.agents?.defaults?.models };
+  models[NEIRON_DEFAULT_MODEL_REF] = {
+    ...models[NEIRON_DEFAULT_MODEL_REF],
+    alias: models[NEIRON_DEFAULT_MODEL_REF]?.alias ?? "Claude Sonnet 4",
+  };
+
+  const providers = { ...cfg.models?.providers };
+  const existingProvider = providers.neiron;
+  const existingModels = Array.isArray(existingProvider?.models) ? existingProvider.models : [];
+  const neironModels = NEIRON_MODEL_CATALOG.map(buildNeironModelDefinition);
+  const mergedModels = [
+    ...existingModels,
+    ...neironModels.filter((model) => !existingModels.some((existing) => existing.id === model.id)),
+  ];
+  const { apiKey: existingApiKey, ...existingProviderRest } = (existingProvider ?? {}) as Record<
+    string,
+    unknown
+  > as { apiKey?: string };
+  const resolvedApiKey = typeof existingApiKey === "string" ? existingApiKey : undefined;
+  const normalizedApiKey = resolvedApiKey?.trim();
+  providers.neiron = {
+    ...existingProviderRest,
+    baseUrl: NEIRON_BASE_URL,
+    api: "openai-completions",
+    ...(normalizedApiKey ? { apiKey: normalizedApiKey } : {}),
+    models: mergedModels.length > 0 ? mergedModels : neironModels,
+  };
+
+  return applyOnboardAuthAgentModelsAndProviders(cfg, { agentModels: models, providers });
+}
+
+export function applyNeironConfig(cfg: OpenClawConfig): OpenClawConfig {
+  const next = applyNeironProviderConfig(cfg);
+  return applyAgentDefaultModelPrimary(next, NEIRON_DEFAULT_MODEL_REF);
 }

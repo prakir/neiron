@@ -36,6 +36,8 @@ import {
   applyMoonshotProviderConfigCn,
   applyOpencodeZenConfig,
   applyOpencodeZenProviderConfig,
+  applyNeironConfig,
+  applyNeironProviderConfig,
   applySyntheticConfig,
   applySyntheticProviderConfig,
   applyTogetherConfig,
@@ -55,6 +57,7 @@ import {
   KIMI_CODING_MODEL_REF,
   MOONSHOT_DEFAULT_MODEL_REF,
   MISTRAL_DEFAULT_MODEL_REF,
+  NEIRON_DEFAULT_MODEL_REF,
   SYNTHETIC_DEFAULT_MODEL_REF,
   TOGETHER_DEFAULT_MODEL_REF,
   VENICE_DEFAULT_MODEL_REF,
@@ -69,6 +72,7 @@ import {
   setMistralApiKey,
   setMoonshotApiKey,
   setOpencodeZenApiKey,
+  setNeironApiKey,
   setSyntheticApiKey,
   setTogetherApiKey,
   setVeniceApiKey,
@@ -88,6 +92,7 @@ import { OPENCODE_ZEN_DEFAULT_MODEL } from "./opencode-zen-model-default.js";
 import { detectZaiEndpoint } from "./zai-endpoint-detect.js";
 
 const API_KEY_TOKEN_PROVIDER_AUTH_CHOICE: Record<string, AuthChoice> = {
+  neiron: "neiron-api-key",
   openrouter: "openrouter-api-key",
   litellm: "litellm-api-key",
   "vercel-ai-gateway": "ai-gateway-api-key",
@@ -144,6 +149,25 @@ type SimpleApiKeyProviderFlow = {
 };
 
 const SIMPLE_API_KEY_PROVIDER_FLOWS: Partial<Record<AuthChoice, SimpleApiKeyProviderFlow>> = {
+  "neiron-api-key": {
+    provider: "neiron",
+    profileId: "neiron:default",
+    expectedProviders: ["neiron"],
+    envLabel: "NEIRON_API_KEY",
+    promptMessage: "Введите API-ключ Neiron (neiron_...)",
+    setCredential: setNeironApiKey,
+    defaultModel: NEIRON_DEFAULT_MODEL_REF,
+    applyDefaultConfig: applyNeironConfig,
+    applyProviderConfig: applyNeironProviderConfig,
+    noteDefault: NEIRON_DEFAULT_MODEL_REF,
+    noteTitle: "Нейрон (neiron.net)",
+    noteMessage: [
+      "Зарегистрируйтесь на https://neiron.net",
+      "Получите API-ключ в личном кабинете: https://neiron.net/dashboard",
+    ].join("\n"),
+    normalize: (value) => String(value ?? "").trim(),
+    validate: (value) => (String(value ?? "").trim() ? undefined : "Required"),
+  },
   "ai-gateway-api-key": {
     provider: "vercel-ai-gateway",
     profileId: "vercel-ai-gateway:default",

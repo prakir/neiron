@@ -27,6 +27,7 @@ type OnboardProviderAuthOptionKey = keyof Pick<
   | "modelstudioApiKey"
   | "volcengineApiKey"
   | "byteplusApiKey"
+  | "neironApiKey"
 >;
 
 export type OnboardProviderAuthFlag = {
@@ -39,6 +40,13 @@ export type OnboardProviderAuthFlag = {
 
 // Shared source for provider API-key flags used by CLI registration + non-interactive inference.
 export const ONBOARD_PROVIDER_AUTH_FLAGS: ReadonlyArray<OnboardProviderAuthFlag> = [
+  {
+    optionKey: "neironApiKey",
+    authChoice: "neiron-api-key",
+    cliFlag: "--neiron-api-key",
+    cliOption: "--neiron-api-key <key>",
+    description: "Neiron API key",
+  },
   {
     optionKey: "anthropicApiKey",
     authChoice: "apiKey",

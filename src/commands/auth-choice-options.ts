@@ -24,6 +24,12 @@ const AUTH_CHOICE_GROUP_DEFS: {
   choices: AuthChoice[];
 }[] = [
   {
+    value: "neiron",
+    label: "Нейрон (Neiron Cloud)",
+    hint: "Claude, GPT, Ollama — единый API-ключ",
+    choices: ["neiron-api-key"],
+  },
+  {
     value: "openai",
     label: "OpenAI",
     hint: "Codex OAuth + API key",

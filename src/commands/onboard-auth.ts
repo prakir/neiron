@@ -1,4 +1,8 @@
 export {
+  NEIRON_DEFAULT_MODEL_ID,
+  NEIRON_DEFAULT_MODEL_REF as NEIRON_MODELS_DEFAULT_MODEL_REF,
+} from "../agents/neiron-models.js";
+export {
   SYNTHETIC_DEFAULT_MODEL_ID,
   SYNTHETIC_DEFAULT_MODEL_REF,
 } from "../agents/synthetic-models.js";
@@ -19,6 +23,8 @@ export {
   applyLitellmProviderConfig,
   applyMistralConfig,
   applyMistralProviderConfig,
+  applyNeironConfig,
+  applyNeironProviderConfig,
   applyMoonshotConfig,
   applyMoonshotConfigCn,
   applyMoonshotProviderConfig,
@@ -79,6 +85,7 @@ export {
   setMoonshotApiKey,
   setOpencodeZenApiKey,
   setOpenrouterApiKey,
+  setNeironApiKey,
   setSyntheticApiKey,
   setTogetherApiKey,
   setHuggingfaceApiKey,
@@ -93,6 +100,7 @@ export {
   HUGGINGFACE_DEFAULT_MODEL_REF,
   VERCEL_AI_GATEWAY_DEFAULT_MODEL_REF,
   XIAOMI_DEFAULT_MODEL_REF,
+  NEIRON_DEFAULT_MODEL_REF,
   ZAI_DEFAULT_MODEL_REF,
   TOGETHER_DEFAULT_MODEL_REF,
   MISTRAL_DEFAULT_MODEL_REF,

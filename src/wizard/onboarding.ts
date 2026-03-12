@@ -30,43 +30,41 @@ async function requireRiskAcknowledgement(params: {
 
   await params.prompter.note(
     [
-      "Security warning — please read.",
+      "Предупреждение безопасности — пожалуйста, прочитайте.",
       "",
-      "OpenClaw is a hobby project and still in beta. Expect sharp edges.",
-      "By default, OpenClaw is a personal agent: one trusted operator boundary.",
-      "This bot can read files and run actions if tools are enabled.",
-      "A bad prompt can trick it into doing unsafe things.",
+      "Нейрон — AI-платформа с доступом к инструментам и действиям.",
+      "По умолчанию это персональный агент: одна доверенная граница.",
+      "Бот может читать файлы и выполнять действия, если инструменты включены.",
+      "Некорректный промпт может заставить его сделать нежелательные вещи.",
       "",
-      "OpenClaw is not a hostile multi-tenant boundary by default.",
-      "If multiple users can message one tool-enabled agent, they share that delegated tool authority.",
+      "При использовании несколькими пользователями — все разделяют полномочия агента.",
       "",
-      "If you’re not comfortable with security hardening and access control, don’t run OpenClaw.",
-      "Ask someone experienced to help before enabling tools or exposing it to the internet.",
+      "Если вы не готовы к настройке безопасности — не открывайте агента в интернет.",
+      "Попросите опытного специалиста помочь перед включением инструментов.",
       "",
-      "Recommended baseline:",
-      "- Pairing/allowlists + mention gating.",
-      "- Multi-user/shared inbox: split trust boundaries (separate gateway/credentials, ideally separate OS users/hosts).",
-      "- Sandbox + least-privilege tools.",
-      "- Shared inboxes: isolate DM sessions (`session.dmScope: per-channel-peer`) and keep tool access minimal.",
-      "- Keep secrets out of the agent’s reachable filesystem.",
-      "- Use the strongest available model for any bot with tools or untrusted inboxes.",
+      "Рекомендации:",
+      "- Используйте allowlist и mention gating.",
+      "- Для нескольких пользователей: разделяйте доверенные зоны (отдельный gateway/учётные данные).",
+      "- Включите sandbox и минимальные привилегии для инструментов.",
+      "- Храните секреты вне файловой системы агента.",
+      "- Используйте самую мощную модель для ботов с инструментами.",
       "",
-      "Run regularly:",
-      "openclaw security audit --deep",
-      "openclaw security audit --fix",
+      "Запускайте регулярно:",
+      "neiron security audit --deep",
+      "neiron security audit --fix",
       "",
-      "Must read: https://docs.openclaw.ai/gateway/security",
+      "Подробнее: https://neiron.net/docs/security",
     ].join("\n"),
-    "Security",
+    "Безопасность",
   );
 
   const ok = await params.prompter.confirm({
     message:
-      "I understand this is personal-by-default and shared/multi-user use requires lock-down. Continue?",
+      "Я понимаю, что это персональный агент, и для общего доступа нужна дополнительная настройка. Продолжить?",
     initialValue: false,
   });
   if (!ok) {
-    throw new WizardCancelledError("risk not accepted");
+    throw new WizardCancelledError("риски не приняты");
   }
 }
 
@@ -77,7 +75,7 @@ export async function runOnboardingWizard(
 ) {
   const onboardHelpers = await import("../commands/onboard-helpers.js");
   onboardHelpers.printWizardHeader(runtime);
-  await prompter.intro("OpenClaw onboarding");
+  await prompter.intro("Настройка Нейрон");
   await requireRiskAcknowledgement({ opts, prompter });
 
   const snapshot = await readConfigFileSnapshot();
@@ -90,20 +88,20 @@ export async function runOnboardingWizard(
         [
           ...snapshot.issues.map((iss) => `- ${iss.path}: ${iss.message}`),
           "",
-          "Docs: https://docs.openclaw.ai/gateway/configuration",
+          "Документация: https://neiron.net/docs/configuration",
         ].join("\n"),
         "Config issues",
       );
     }
     await prompter.outro(
-      `Config invalid. Run \`${formatCliCommand("openclaw doctor")}\` to repair it, then re-run onboarding.`,
+      `Конфиг повреждён. Выполните \`${formatCliCommand("neiron doctor")}\` для восстановления, затем перезапустите настройку.`,
     );
     runtime.exit(1);
     return;
   }
 
-  const quickstartHint = `Configure details later via ${formatCliCommand("openclaw configure")}.`;
-  const manualHint = "Configure port, network, Tailscale, and auth options.";
+  const quickstartHint = `Настроить детали позже через ${formatCliCommand("neiron configure")}.`;
+  const manualHint = "Настройка порта, сети, Tailscale и авторизации.";
   const explicitFlowRaw = opts.flow?.trim();
   const normalizedExplicitFlow = explicitFlowRaw === "manual" ? "advanced" : explicitFlowRaw;
   if (
@@ -111,7 +109,7 @@ export async function runOnboardingWizard(
     normalizedExplicitFlow !== "quickstart" &&
     normalizedExplicitFlow !== "advanced"
   ) {
-    runtime.error("Invalid --flow (use quickstart, manual, or advanced).");
+    runtime.error("Неверный --flow (используйте quickstart, manual или advanced).");
     runtime.exit(1);
     return;
   }
@@ -122,18 +120,18 @@ export async function runOnboardingWizard(
   let flow: WizardFlow =
     explicitFlow ??
     (await prompter.select({
-      message: "Onboarding mode",
+      message: "Режим настройки",
       options: [
-        { value: "quickstart", label: "QuickStart", hint: quickstartHint },
-        { value: "advanced", label: "Manual", hint: manualHint },
+        { value: "quickstart", label: "Быстрый старт", hint: quickstartHint },
+        { value: "advanced", label: "Ручная настройка", hint: manualHint },
       ],
       initialValue: "quickstart",
     }));
 
   if (opts.mode === "remote" && flow === "quickstart") {
     await prompter.note(
-      "QuickStart only supports local gateways. Switching to Manual mode.",
-      "QuickStart",
+      "Быстрый старт поддерживает только локальный gateway. Переключаюсь на ручной режим.",
+      "Быстрый старт",
     );
     flow = "advanced";
   }
@@ -141,15 +139,15 @@ export async function runOnboardingWizard(
   if (snapshot.exists) {
     await prompter.note(
       onboardHelpers.summarizeExistingConfig(baseConfig),
-      "Existing config detected",
+      "Найден существующий конфиг",
     );
 
     const action = await prompter.select({
-      message: "Config handling",
+      message: "Что сделать с конфигом",
       options: [
-        { value: "keep", label: "Use existing values" },
-        { value: "modify", label: "Update values" },
-        { value: "reset", label: "Reset" },
+        { value: "keep", label: "Использовать текущие значения" },
+        { value: "modify", label: "Обновить значения" },
+        { value: "reset", label: "Сбросить" },
       ],
     });
 
@@ -157,16 +155,16 @@ export async function runOnboardingWizard(
       const workspaceDefault =
         baseConfig.agents?.defaults?.workspace ?? onboardHelpers.DEFAULT_WORKSPACE;
       const resetScope = (await prompter.select({
-        message: "Reset scope",
+        message: "Что сбросить",
         options: [
-          { value: "config", label: "Config only" },
+          { value: "config", label: "Только конфиг" },
           {
             value: "config+creds+sessions",
-            label: "Config + creds + sessions",
+            label: "Конфиг + учётные данные + сессии",
           },
           {
             value: "full",
-            label: "Full reset (config + creds + sessions + workspace)",
+            label: "Полный сброс (конфиг + данные + сессии + рабочая директория)",
           },
         ],
       })) as ResetScope;
@@ -259,24 +257,24 @@ export async function runOnboardingWizard(
     };
     const quickstartLines = quickstartGateway.hasExisting
       ? [
-          "Keeping your current gateway settings:",
-          `Gateway port: ${quickstartGateway.port}`,
-          `Gateway bind: ${formatBind(quickstartGateway.bind)}`,
+          "Используются текущие настройки gateway:",
+          `Порт: ${quickstartGateway.port}`,
+          `Привязка: ${formatBind(quickstartGateway.bind)}`,
           ...(quickstartGateway.bind === "custom" && quickstartGateway.customBindHost
-            ? [`Gateway custom IP: ${quickstartGateway.customBindHost}`]
+            ? [`Свой IP: ${quickstartGateway.customBindHost}`]
             : []),
-          `Gateway auth: ${formatAuth(quickstartGateway.authMode)}`,
-          `Tailscale exposure: ${formatTailscale(quickstartGateway.tailscaleMode)}`,
-          "Direct to chat channels.",
+          `Авторизация: ${formatAuth(quickstartGateway.authMode)}`,
+          `Tailscale: ${formatTailscale(quickstartGateway.tailscaleMode)}`,
+          "Далее — настройка каналов.",
         ]
       : [
-          `Gateway port: ${DEFAULT_GATEWAY_PORT}`,
-          "Gateway bind: Loopback (127.0.0.1)",
-          "Gateway auth: Token (default)",
-          "Tailscale exposure: Off",
-          "Direct to chat channels.",
+          `Порт: ${DEFAULT_GATEWAY_PORT}`,
+          "Привязка: Loopback (127.0.0.1)",
+          "Авторизация: Токен (по умолчанию)",
+          "Tailscale: Выкл",
+          "Далее — настройка каналов.",
         ];
-    await prompter.note(quickstartLines.join("\n"), "QuickStart");
+    await prompter.note(quickstartLines.join("\n"), "Быстрый старт");
   }
 
   const localPort = resolveGatewayPort(baseConfig);
@@ -361,23 +359,23 @@ export async function runOnboardingWizard(
     (flow === "quickstart"
       ? "local"
       : ((await prompter.select({
-          message: "What do you want to set up?",
+          message: "Что настроить?",
           options: [
             {
               value: "local",
-              label: "Local gateway (this machine)",
+              label: "Локальный gateway (этот компьютер)",
               hint: localProbe.ok
-                ? `Gateway reachable (${localUrl})`
-                : `No gateway detected (${localUrl})`,
+                ? `Gateway доступен (${localUrl})`
+                : `Gateway не обнаружен (${localUrl})`,
             },
             {
               value: "remote",
-              label: "Remote gateway (info-only)",
+              label: "Удалённый gateway",
               hint: !remoteUrl
-                ? "No remote URL configured yet"
+                ? "URL ещё не настроен"
                 : remoteProbe?.ok
-                  ? `Gateway reachable (${remoteUrl})`
-                  : `Configured but unreachable (${remoteUrl})`,
+                  ? `Gateway доступен (${remoteUrl})`
+                  : `Настроен, но недоступен (${remoteUrl})`,
             },
           ],
         })) as OnboardMode));
@@ -391,7 +389,7 @@ export async function runOnboardingWizard(
     nextConfig = onboardHelpers.applyWizardMetadata(nextConfig, { command: "onboard", mode });
     await writeConfigFile(nextConfig);
     logConfigUpdated(runtime);
-    await prompter.outro("Remote gateway configured.");
+    await prompter.outro("Удалённый gateway настроен.");
     return;
   }
 
@@ -400,7 +398,7 @@ export async function runOnboardingWizard(
     (flow === "quickstart"
       ? (baseConfig.agents?.defaults?.workspace ?? onboardHelpers.DEFAULT_WORKSPACE)
       : await prompter.text({
-          message: "Workspace directory",
+          message: "Рабочая директория",
           initialValue: baseConfig.agents?.defaults?.workspace ?? onboardHelpers.DEFAULT_WORKSPACE,
         }));
 
@@ -485,7 +483,7 @@ export async function runOnboardingWizard(
   const settings = gateway.settings;
 
   if (opts.skipChannels ?? opts.skipProviders) {
-    await prompter.note("Skipping channel setup.", "Channels");
+    await prompter.note("Настройка каналов пропущена.", "Каналы");
   } else {
     const { listChannelPlugins } = await import("../channels/plugins/index.js");
     const { setupChannels } = await import("../commands/onboard-channels.js");
@@ -513,7 +511,7 @@ export async function runOnboardingWizard(
   });
 
   if (opts.skipSearch) {
-    await prompter.note("Skipping search setup.", "Search");
+    await prompter.note("Настройка поиска пропущена.", "Поиск");
   } else {
     const { setupSearch } = await import("../commands/onboard-search.js");
     nextConfig = await setupSearch(nextConfig, runtime, prompter, {
@@ -523,7 +521,7 @@ export async function runOnboardingWizard(
   }
 
   if (opts.skipSkills) {
-    await prompter.note("Skipping skills setup.", "Skills");
+    await prompter.note("Настройка навыков пропущена.", "Навыки");
   } else {
     const { setupSkills } = await import("../commands/onboard-skills.js");
     nextConfig = await setupSkills(nextConfig, workspaceDir, runtime, prompter);

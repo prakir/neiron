@@ -553,16 +553,16 @@ export async function finalizeOnboardingWizard(
   }
 
   await prompter.note(
-    'What now: https://openclaw.ai/showcase ("What People Are Building").',
-    "What now",
+    "Что дальше: https://neiron.net/docs — документация и примеры использования.",
+    "Что дальше",
   );
 
   await prompter.outro(
     controlUiOpened
-      ? "Onboarding complete. Dashboard opened; keep that tab to control OpenClaw."
+      ? "Настройка завершена. Панель управления открыта — не закрывайте вкладку."
       : seededInBackground
-        ? "Onboarding complete. Web UI seeded in the background; open it anytime with the dashboard link above."
-        : "Onboarding complete. Use the dashboard link above to control OpenClaw.",
+        ? "Настройка завершена. Веб-интерфейс запущен в фоне — откройте по ссылке выше."
+        : "Настройка завершена. Используйте ссылку на панель управления выше.",
   );
 
   return { launchedTui };
